@@ -4856,15 +4856,34 @@ $('#delGo').addEventListener('click', () => {
 
 /* ---------- membres du groupe : NOM Prénom, de 1 à 4, dans la clé groupe ---------- */
 const GMAX = Math.min(4, +META.groupe_max || 4);
+/* Comme la v135 : quand suivi.js fournit la liste de la classe (datalist « suivi-classe »), chaque nom se choisit dans la liste
+   et le membre 1 est l'étudiant connecté (SUIVI.etat().label), non modifiable. Sans liste : saisie libre « NOM Prénom ». */
+const nrmN = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim();
+function classe() { const dl = document.getElementById('suivi-classe'); return dl && dl.options.length ? [...dl.options].map(o => o.value) : null; }
+function moiLabel() { const st = SV(); return st && st.identifie && st.label ? String(st.label) : ''; }
 function groupHtml() {
-  const rows = Array.from({length: GMAX}, (_, i) => `<div class="f"><label for="gm-${i}">Membre ${i + 1}${i ? ' (facultatif)' : ''}</label><input id="gm-${i}" type="text" data-gm="${i}" autocomplete="off" placeholder="NOM Prénom" value="${esc(G.membres[i] || '')}"></div>`).join('');
-  return `<fieldset class="gmem"><legend>Les membres du groupe</legend><p class="small">${fr('Écrivez le NOM en capitales, puis le prénom : « MARTIN Léa ». De 1 à ' + GMAX + ' membres.')}</p>${rows}</fieldset>`;
+  const L = classe(), me = moiLabel();
+  let mem = G.membres.slice();
+  if (me) { const ix = mem.findIndex(x => nrmN(x) === nrmN(me)); if (ix >= 0) mem.splice(ix, 1); mem.unshift(me); }
+  const rows = Array.from({length: GMAX}, (_, i) => {
+    const fixe = me && i === 0;
+    return `<div class="f"><label for="gm-${i}">Membre ${i + 1}${fixe ? ' (vous)' : i ? ' (facultatif)' : ''}</label><input id="gm-${i}" type="text" data-gm="${i}" autocomplete="off" ${L ? 'list="suivi-classe"' : ''} ${fixe ? 'readonly aria-readonly="true"' : ''} placeholder="${L ? 'Prénom N., à choisir dans la liste' : 'NOM Prénom'}" value="${esc(mem[i] || '')}"></div>`;
+  }).join('');
+  const aide = L ? 'Tapez le début du prénom, puis choisissez le nom dans la liste de la classe. De 1 à ' + GMAX + ' membres.' : 'Écrivez le NOM en capitales, puis le prénom : « MARTIN Léa ». De 1 à ' + GMAX + ' membres.';
+  return `<fieldset class="gmem"><legend>Les membres du groupe</legend><p class="small">${fr(aide)}</p>${rows}<p class="small gerr" role="alert" aria-live="polite"></p></fieldset>`;
 }
-document.addEventListener('input', e => {
-  const t = e.target.closest && e.target.closest('[data-gm]'); if (!t) return;
-  const box = t.closest('.gmem'); G.membres = $$('[data-gm]', box).map(x => x.value.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, GMAX);
-  writeGroup(); save();
-});
+function groupSave(box, strict) {
+  const L = classe(), ok = L ? Object.fromEntries(L.map(v => [nrmN(v), v])) : null, bad = [];
+  const ms = $$('[data-gm]', box).map(x => x.value.replace(/\s+/g, ' ').trim()).filter(Boolean).map(x => { if (!ok) return x; const v = ok[nrmN(x)]; if (!v) bad.push(x); return v || null; }).filter(Boolean).slice(0, GMAX);
+  const err = $('.gerr', box);
+  if (bad.length && strict) { err.textContent = fr('Choisissez chaque nom dans la liste de la classe : ' + bad.join(', ') + ' n’y figure pas. Un nom manque vraiment ? Prévenez votre enseignant.'); return; }
+  if (!bad.length) err.textContent = '';
+  if (bad.length) return; // pendant la frappe, rien n'est enregistré tant qu'un nom n'est pas dans la liste
+  G.membres = ms; writeGroup(); save();
+}
+document.addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-gm]'); if (t) groupSave(t.closest('.gmem'), false); });
+document.addEventListener('change', e => { const t = e.target.closest && e.target.closest('[data-gm]'); if (t) groupSave(t.closest('.gmem'), true); });
+document.addEventListener('suivi:etat', () => { $$('.gmem').forEach(b => { if (b.contains(document.activeElement)) return; const w = document.createElement('div'); w.innerHTML = groupHtml(); const nb = w.firstElementChild; b.replaceWith(nb); if (moiLabel()) groupSave(nb, false); }); });
 
 /* ---------- vues « À faire » et « Mes notes » ---------- */
 const ACTS = CARDS.filter(c => c.act);
