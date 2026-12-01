@@ -6,15 +6,14 @@ Fichier de contexte du cours « Intro à l’IAG », ISG Luxury Management, Bach
 
 - Sujet : un service ou une expérience client qui intègre l’IA générative, pour une maison de luxe réelle ou fictive (haute joaillerie, maroquinerie, parfumerie, hôtellerie, vins et spiritueux, mode, cosmétique).
 - À rendre le 2 décembre 2026 : un pitch deck de 8 diapositives au plus, des visuels de service générés par l’IA, et le carnet de projet exporté depuis la page du cours.
-- Soutenance le 2 décembre 2026 : 7 minutes de présentation, puis 3 minutes de questions. Chaque membre défend un volet.
+- Pas de soutenance (décision du 1er décembre 2026) : le projet est noté sur le carnet de projet.
 - Travail en groupe de 1 à 4 étudiants.
 
 Grille sur 20 :
 - cohérence du concept avec la maison : 6 ;
 - précision des consignes texte et image : 5 ;
 - profondeur éthique : 4 ;
-- pitch deck et visuels générés : 3 ;
-- soutenance : 2.
+- pitch deck et visuels générés : 5.
 
 ## Les ateliers de création des séances 1 et 2 (30 % de la note)
 
@@ -31,7 +30,7 @@ Grille sur 20 :
 - maîtrise du vocabulaire fondamental (quiz et test de fin) : 8 ;
 - assiduité : 4.
 
-## La soutenance en 7 minutes
+## Le fil du pitch deck, en 8 diapositives au plus
 
 1. La maison : son savoir-faire, sa clientèle, sa voix.
 2. Le concept : le service ou l’expérience, avec l’IA.
