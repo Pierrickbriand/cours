@@ -172,8 +172,10 @@ a.btn{text-decoration:none;display:inline-block}
 .side{overflow-y:auto}
 @media (min-width:861px){main{padding-top:58px!important}}
 .role-chip{position:absolute;top:12px;right:16px;z-index:30;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;font-size:.82rem;color:var(--muted);box-shadow:0 4px 14px rgba(59,15,48,.08)}
+.role-chip a{color:inherit;font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.role-chip a:hover{text-decoration:none}
 .role-chip button{all:unset;cursor:pointer;background:var(--action);color:#fff;font-weight:500;border-radius:999px;padding:5px 11px}
-.role-chip button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.role-chip a:focus-visible,.role-chip button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .login:not(.hide)~* .role-chip{display:none}
 textarea.invalid{border-color:var(--bad)!important;outline:2px solid var(--bad)}
 .err-msg{color:var(--bad);font-size:.88rem;margin:0;min-height:0}
@@ -335,6 +337,7 @@ html.avec-logo .brand .logo{display:block}
 .dots i.done{background:var(--rose-clair)}
 .dots i.now{background:#fff}
 .role-chip{position:static;background:rgba(255,255,255,.1);border:0;color:var(--side-ink);padding:4px 4px 4px 14px;margin-left:auto;order:2}
+.role-chip a{color:inherit}
 .role-chip button{background:#fff;color:var(--marine);font-weight:500}
 .role-chip + .period{margin-left:0}
 @media (min-width:861px){main{padding-top:24px!important}}
@@ -454,6 +457,7 @@ body.c18 .side .period{display:flex;align-items:center;gap:8px 12px;margin:0;pad
 body.c18 .side .period b{display:inline;font-size:.9375rem;color:#fff}
 body.c18 .side .period .dots{width:96px;margin-top:0}
 body.c18 .role-chip{margin-left:auto;padding:4px 4px 4px 16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);box-shadow:none;font-size:.875rem;color:#fff}
+body.c18 .role-chip a{color:#fff}
 body.c18 .role-chip button{padding:8px 16px;background:#fff;color:var(--marine);font-size:.875rem;font-weight:500;transition:transform .15s ease-out,filter .15s ease-out}
 body.c18 .role-chip button:active{transform:scale(.96);filter:brightness(.92);transition:none}
 body.c18 .side .side-top :focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
@@ -1062,7 +1066,7 @@ const GUIDES = {
         "<b>Ouvrez la page de connexion</b> du site, donnée par votre formateur.",
         "<b>Adresse e-mail</b> : celle que votre école a transmise.",
         "<b>Code</b> : votre code personnel, reçu par e-mail, ou le code de classe écrit au tableau. Avec le code de classe, vous écrivez aussi votre adresse e-mail.",
-        "<b>Code refusé ou oublié</b> : demandez à votre formateur. Il vous en envoie un nouveau par e-mail.", "<b>Changer de rôle</b> : bouton en haut de l'écran (démonstration)."],
+        "<b>Code refusé ou oublié</b> : demandez à votre formateur. Il vous en envoie un nouveau par e-mail.", "<b>Changer de rôle</b> : bouton en haut de l'écran (démonstration).", "<b>Mes cours</b> : lien en haut de l'écran, pour revenir à votre liste de cours sur le site."],
         tip:"Votre accès reste ouvert jusqu'à la date de clôture de votre cohorte. Ensuite, il se ferme automatiquement."},
       {t:"Le tableau de bord", sub:"Le point de départ de chaque séance", shot:"e-dash", p:[
         "En haut : l'événement du trimestre à préparer. Lisez-le toujours en premier, il change la donne.",
@@ -1575,7 +1579,7 @@ function defaultDB(){
     ]
   };
 }
-const VERSION = "0.19";
+const VERSION = "0.20";
 /* Modèles de livrable (Word), à côté d'index.html */
 const MODELES = {d1:"modeles/modele-livrable-1-diagnostic.docx", d2:"modeles/modele-livrable-2-point-etape.docx", d3:"modeles/modele-livrable-3-rapport-final.docx"};
 const MEM = {};
@@ -2680,7 +2684,7 @@ function render(){
   const views = {dash:viewDash, plan:viewPlan, bilan:viewBilan, cal:viewCal, msg:viewMsg, res:viewRes, ...ADMIN_VIEWS};
   const hidden = {formateur:["f-debrief", "f-dossier"]}[ROLE] || [];
   if (!navList().some(x => x.id === G.view) && !hidden.includes(G.view)) G.view = navList()[0].id;
-  $("roleChip").innerHTML = `<span>${ROLE_LABEL[ROLE]}</span><button id="roleSwitch">Changer de rôle</button>`;
+  $("roleChip").innerHTML = `<a href="https://pierrickbriand.fr/compte">Mes cours</a><span>${ROLE_LABEL[ROLE]}</span><button id="roleSwitch">Changer de rôle</button>`;
   $("roleSwitch").onclick = logout;
   $("main").innerHTML = views[G.view]() + `<footer class="credit"><span>Démonstration · version ${VERSION}</span><span>© 2026 Pierrick Briand. Tous droits réservés.</span></footer>`;
   bindView();
