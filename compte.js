@@ -105,6 +105,10 @@ function montrerCompte(){
       var d=el('details','note'),s=el('summary','',String(n.livrable||'Note').slice(0,120)+' : '+nb(n.note)+' / '+nb(n.sur)); d.appendChild(s);
       var det=Array.isArray(n.detail)?n.detail:[]; if(det.length){var t=el('table','crit');det.slice(0,30).forEach(function(r){var tr=el('tr');tr.appendChild(el('td','',String(r.critere||'').slice(0,160)));tr.appendChild(el('td','pt',(r.points===null||r.points===undefined?'–':nb(r.points))+(r.max===null||r.max===undefined?'':' / '+nb(r.max))));t.appendChild(tr);});d.appendChild(t);}
       if(n.commentaire) d.appendChild(el('p','com',String(n.commentaire).slice(0,1500)));
+      if(n.copie===true&&SLUG.test(String(n.app||''))&&/^[A-Za-z0-9_-]{1,40}$/.test(String(n.code||''))){
+        var bc=el('button','bouton bouton-doux copie-annotee','Voir ma copie annotée');bc.type='button';
+        bc.addEventListener('click',function(){copieAnnotee(n,bc);});d.appendChild(bc);
+      }
       li.appendChild(d);});
     lv.appendChild(li);});
   $('b-livrables').hidden=!lv.children.length;
@@ -113,6 +117,21 @@ function montrerCompte(){
   voir('e-compte');
   $('intro').textContent=st.prenom?('Bonjour '+st.prenom+'.'):'Dernière étape : votre nom, puis le code de classe de votre cours.';
   annoncerAjout(cours);
+}
+// Copie annotée : l'Atelier remet le PDF au seul étudiant identifié, si la note est publiée (jamais par un lien public).
+function copieAnnotee(n,b){
+  var st=lire(CLE_COMPTE)||{}, corps={action:'compte_copie',app:n.app,livrable:n.code};
+  if(lectureJeton())corps.lecture=lectureJeton();else if(st.preuve)corps.preuve=st.preuve;else{msg('Reconnectez-vous pour ouvrir votre copie.',true);return;}
+  var txt=b.textContent;b.disabled=true;b.textContent='Ouverture…';
+  appel(corps).then(function(r){
+    if(!(r&&r.ok&&typeof r.pdf==='string'&&r.pdf))throw new Error('copie');
+    var bin=atob(r.pdf),oc=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)oc[i]=bin.charCodeAt(i);
+    var u=URL.createObjectURL(new Blob([oc],{type:'application/pdf'}));
+    var nom=String(r.nom||'copie-annotee').replace(/[^\p{L}\p{N}._\- ]+/gu,'').slice(0,80)||'copie-annotee';if(!/\.pdf$/i.test(nom))nom+='.pdf';
+    var a=document.createElement('a');a.href=u;a.download=nom;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u);},60000);
+  }).catch(function(){msg('La copie annotée n’est pas disponible pour le moment. Réessayez plus tard.',true);})
+    .then(function(){b.disabled=false;b.textContent=txt;});
 }
 function annoncerAjout(cours){ // « Cours ajouté » : la carte est mise en avant, l'étudiant l'ouvre lui-même
   var z=$('annonce'); if(!z)return; z.hidden=true; if(!AJOUTE)return;
