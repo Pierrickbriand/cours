@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<!-- Adresse de l’application web de l’Atelier (déploiement Apps Script, se termine par /exec).
+     Si elle est vide ou invalide, la page affiche un message d’attente. -->
+<meta name="atelier-exec" content="https://script.google.com/macros/s/AKfycbwvyFm2CsUrDzXGqqItVq8fx3NA278M4jG9HVcFYgRQ1jg354T2alXY7QHUWAz2VDk/exec">
+<title>Signature de votre devis – Pierrick Briand</title>
+<link rel="stylesheet" href="signer.css">
+</head>
+<body>
+<header class="entete">
+  <h1>Signature de votre devis</h1>
+  <p>Le devis s’affiche ci-dessous. Lisez-le, puis suivez les indications pour le signer.</p>
+</header>
+
+<main id="zone" class="zone">
+  <p id="message" class="message" role="status" aria-live="polite">Chargement du devis…</p>
+  <noscript><p class="message message-erreur">Cette page demande JavaScript. Activez-le, puis rechargez la page.</p></noscript>
+</main>
+
+<footer class="pied">
+  <p id="secours" class="secours" hidden>Le devis ne s’affiche pas&nbsp;? <a id="lien-secours" href="#" target="_blank" rel="noopener noreferrer">Ouvrez-le dans une nouvelle fenêtre</a>.</p>
+  <p class="mentions">© 2026-2027 Pierrick Briand. Tous droits réservés. Reproduction, diffusion et réutilisation interdites sans accord écrit. <a href="/mentions">Mentions légales</a></p>
+</footer>
+
+<script src="signer.js"></script>
+</body>
+</html>

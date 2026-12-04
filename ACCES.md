@@ -1,6 +1,10 @@
 # Accès protégé aux cours et aux simulateurs
 
-Ce dépôt est servi par un petit programme Cloudflare (`src/worker.mjs`). Règle de base : tout est refusé, sauf la page d'accueil (`/`). Ce fichier n'est pas publié.
+Ce dépôt est servi par un petit programme Cloudflare (`src/worker.mjs`). Règle de base : tout est refusé, sauf la page d'accueil (`/`) et le site public (connexion, compte, mentions). Ce fichier n'est pas publié.
+
+## Exception : page de signature des devis
+
+`/signer/` est publique, sans jeton de cours : le client d'un devis n'a pas de compte. Liste fermée de sept fichiers (`SIGNER_PATHS` dans `src/worker.mjs`), jamais un préfixe : tout autre fichier du dossier reste refusé. La page lit `?s=<jeton de signature>` et affiche la page de signature de l'Atelier dans un cadre. Ce jeton est contrôlé par l'Atelier, pas par ce programme. En-têtes posés : pas de cache, pas d'indexation, pas de référent, politique de contenu qui n'autorise que script.google.com et googleusercontent.com en cadre, page non encadrable. Tests : `node --test tests/worker.test.mjs` (série « signer »). Source de la page : dépôt kit-cours-interactif, `pages-publiques/signer/`.
 
 ## Parcours d'un étudiant
 

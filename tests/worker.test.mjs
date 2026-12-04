@@ -226,3 +226,69 @@ test("déconnexion : retour vers /compte seulement si la page le demande, sinon 
   assert.equal((await post("retour=https%3A%2F%2Fexemple.org")).headers.get("Location"), "/connexion");
   assert.equal((await post()).headers.get("Location"), "/connexion");
 });
+
+// --- Page de signature des devis (/signer/) : seule exception publique en dehors du site d'accueil ---
+
+const SIGNER_FICHIERS = [
+  "/signer/", "/signer/index.html", "/signer/signer.css", "/signer/signer.js",
+  "/signer/polices/google-sans-latin-400-normal.woff2",
+  "/signer/polices/google-sans-latin-600-normal.woff2",
+  "/signer/polices/OFL-google-sans.txt",
+];
+
+test("signer : les sept fichiers de la page sont publics, avec des en-têtes stricts", async () => {
+  for (const p of SIGNER_FICHIERS) {
+    const res = await get(p + (p === "/signer/" ? "?s=abcdefgh12345678" : ""));
+    assert.equal(res.status, 200, p);
+    assert.equal(res.headers.get("Cache-Control"), "private, no-store", p);
+    assert.equal(res.headers.get("Referrer-Policy"), "no-referrer", p);
+    assert.match(res.headers.get("X-Robots-Tag"), /noindex/, p);
+    assert.equal(res.headers.get("X-Frame-Options"), null, p);
+    const csp = res.headers.get("Content-Security-Policy");
+    assert.match(csp, /frame-src https:\/\/script\.google\.com https:\/\/\*\.googleusercontent\.com/, p);
+    assert.match(csp, /frame-ancestors 'none'/, p);
+    assert.match(csp, /script-src 'self'/, p);
+    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/, p);
+  }
+});
+
+test("signer : tout autre fichier du dossier reste refusé sans jeton", async () => {
+  for (const p of [
+    "/signer/secret.pdf", "/signer/polices/autre.woff2", "/signer/polices/", "/signer/index.html.bak",
+    "/signer/signer.js.map", "/Signer/", "/signer/sous/dossier/x.html", "/signer-test/", "/signerx/",
+  ]) {
+    const res = await get(p);
+    assert.equal(await leaked(res), false, p);
+    assert.equal(res.status, 401, p);
+  }
+});
+
+test("signer : astuces d'adresse refusées, ni sortie vers un cours ni lecture d'un fichier voisin", async () => {
+  for (const p of ["/signer/../cours-test/", "/signer/%2e%2e/cours-test/", "/signer/..%2fcours-test/", "/signer//index.html", "/signer/index.html%00.pdf", "/signer%5cindex.html"]) {
+    const res = await get(p);
+    assert.equal(await leaked(res), false, p);
+    assert.ok([400, 401, 404].includes(res.status), p + " : " + res.status);
+  }
+});
+
+test("signer : /signer renvoie vers /signer/ en gardant le jeton de signature", async () => {
+  const res = await get("/signer?s=abcdefgh12345678");
+  assert.equal(res.status, 308);
+  assert.equal(res.headers.get("Location"), "/signer/?s=abcdefgh12345678");
+  assert.equal((await get("/signer")).headers.get("Location"), "/signer/");
+});
+
+test("signer : la page publique n'ouvre aucun cours et n'accepte pas les méthodes d'écriture", async () => {
+  assert.equal((await get("/cours-test/")).status, 401);
+  assert.equal((await get("/iag-vatel/index.html")).status, 401);
+  for (const method of ["POST", "PUT", "DELETE"]) {
+    const res = await worker.fetch(new Request(ORIGIN + "/signer/", { method }), env);
+    assert.equal(res.status, 405, method);
+  }
+});
+
+test("signer : un jeton de cours valide ne change rien au périmètre des cours", async () => {
+  const token = mint(valid(["cours-test"]));
+  assert.equal((await get("/signer/", token)).status, 200);
+  assert.equal((await get("/iag-vatel/", token)).status, 403);
+});

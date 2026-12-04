@@ -13,6 +13,20 @@ const PUBLIC_PATHS = new Set([
 // Ressources du site public (images, polices) : un seul dossier, jamais un cours.
 const PUBLIC_PREFIXES = ["/assets/"];
 const isPublic = (path) => PUBLIC_PATHS.has(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
+// Page de signature des devis (/signer/) : publique, sans jeton de cours. Liste fermée de fichiers,
+// jamais un préfixe : tout autre fichier du dossier reste refusé. Le jeton de signature (?s=) est contrôlé
+// par l'Atelier, pas ici. Elle est affichée avec des en-têtes stricts (voir protectSigner).
+const SIGNER_PATHS = new Set([
+  "/signer/", "/signer/index.html", "/signer/signer.css", "/signer/signer.js",
+  "/signer/polices/google-sans-latin-400-normal.woff2",
+  "/signer/polices/google-sans-latin-600-normal.woff2",
+  "/signer/polices/OFL-google-sans.txt",
+]);
+const SIGNER_CSP = [
+  "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "img-src 'self' data:",
+  "connect-src 'none'", "frame-src https://script.google.com https://*.googleusercontent.com",
+  "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+].join("; ");
 const SLUG = /^[a-z0-9-]{1,80}$/i;
 const encoder = new TextEncoder();
 
@@ -88,6 +102,13 @@ function protect(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+function protectSigner(response) {
+  const protectedResponse = protect(response);
+  const headers = new Headers(protectedResponse.headers);
+  headers.set("Content-Security-Policy", SIGNER_CSP);
+  return new Response(protectedResponse.body, { status: protectedResponse.status, statusText: protectedResponse.statusText, headers });
+}
+
 function safeNext(next, session) {
   if (next === "/compte") return next; // page « Mon compte » : publique, elle gère elle-même l'état de la session
   if (typeof next === "string" && /^\/[a-z0-9-]{1,80}\/?$/i.test(next)) {
@@ -144,6 +165,12 @@ export default {
     }
 
     if (isPublic(path)) return env.ASSETS.fetch(request);
+
+    // « /signer » sans barre finale : redirection à la main, pour garder le jeton (?s=) dans l'adresse.
+    if (path === "/signer") {
+      return new Response(null, { status: 308, headers: { Location: "/signer/" + url.search, "Cache-Control": "no-store" } });
+    }
+    if (SIGNER_PATHS.has(path)) return protectSigner(await env.ASSETS.fetch(request));
 
     const slug = path.split("/")[1] || "";
     if (!SLUG.test(slug)) return denied(request, 404, "Introuvable");
