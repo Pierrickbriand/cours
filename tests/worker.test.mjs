@@ -54,6 +54,16 @@ test("accueil formateur : simulations, formations, référencement accessibles s
   }
 });
 
+test("cours de démonstration : ouvert sans jeton, sans ouvrir les autres cours", async () => {
+  for (const p of ["/decouvrir-un-cours-interactif/", "/decouvrir-un-cours-interactif/index.html"]) {
+    assert.equal((await get(p)).status, 200, p);
+  }
+  for (const p of ["/decouvrir-un-cours-interactif/../iag-vatel/index.html", "/decouvrir-un-cours-interactif/..%2Fiag-vatel/index.html", "/decouvrir-un-cours-interactifx/index.html", "/decouvrir-un-cours/index.html", "/iag-vatel/index.html"]) {
+    const res = await get(p);
+    assert.equal(await leaked(res), false, p);
+  }
+});
+
 test("le dossier des formations n'ouvre aucun cours", async () => {
   for (const p of ["/formations/../iag-vatel/index.html", "/formations/..%2Fiag-vatel/index.html", "/formationsx/page.html", "/formation/page.html", "/simulations/x.html", "/accueil.css/../iag-vatel/"]) {
     const res = await get(p);
