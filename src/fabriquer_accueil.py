@@ -438,6 +438,12 @@ def page_accueil():
       <article class="carte carte-nuit tiers sombre">
         <h3>Des cours interactifs</h3>
         <p>Chaque étudiant répond dans la page du cours. Je suis sa progression et j'évalue ses travaux critère par critère.</p>
+        <div class="demo-code">
+          <span class="demo-code-titre">Code d'accès à la démonstration</span>
+          <strong>4GH988</strong>
+          <span>Compte partagé, remis à zéro chaque matin. N'y écrivez rien de personnel.</span>
+        </div>
+        <a class="bouton bouton-clair" href="/decouvrir-un-cours-interactif/">Essayer un cours</a>
       </article>
       <article class="carte carte-nuit tiers sombre">
         <h3>Des simulations de gestion</h3>

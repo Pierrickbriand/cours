@@ -99,6 +99,10 @@ ul{margin:0}
 .carte-nuit p{color:var(--clair)}
 .carte-nuit a{color:var(--rose-clair)}
 .tiers{flex:1 1 300px}
+.demo-code{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;font-size:.8125rem;color:var(--clair)}
+.demo-code-titre{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--rose-clair)}
+.demo-code strong{font-size:1.5rem;font-weight:500;letter-spacing:.12em;color:#fff;user-select:all}
+.carte-nuit .bouton{align-self:flex-start;color:var(--nuit)}
 
 .grille-formations{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px}
 .formation .public{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--turquoise)}
