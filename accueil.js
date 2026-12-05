@@ -8,6 +8,8 @@
   var CONFIG = {
     email: 'formation@pierrickbriand.fr',
     rdv: 'https://calendar.app.google/65meyYWGSbjqdfsQA',
+    // Planning de rendez-vous Google Agenda, affiché dans la page au clic (aucun échange avec Google avant ce clic).
+    rdvIntegre: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ3wxTWz63tEWHlHmfrhbPdHmUld-bfQNNRl2lxPPdRVm4vjo4_igsydWpiJwjPK_BieOe5j-thi?gv=true',
     endpoint: 'https://script.google.com/macros/s/AKfycbwvyFm2CsUrDzXGqqItVq8fx3NA-278M4jG9HVcFYgRQ1jg354T2alXY7QHUWAz2VDk/exec'
   };
 
@@ -19,6 +21,39 @@
   }
 
   var $ = function (s) { return document.querySelector(s); };
+
+  /* ---------------- Réservation d'un échange, dans la page ----------------
+     Les boutons « Réserver un échange » ouvrent le planning dans une fenêtre de la page.
+     Sans JavaScript, ou si la fenêtre n'est pas disponible, le lien ouvre l'agenda dans un nouvel onglet. */
+  var fenetre = null;
+  function ouvrirReservation() {
+    if (!fenetre) {
+      fenetre = document.createElement('dialog');
+      fenetre.className = 'reservation';
+      fenetre.setAttribute('aria-labelledby', 'reservation-titre');
+      var tete = document.createElement('div'); tete.className = 'reservation-tete';
+      var titre = document.createElement('h2'); titre.id = 'reservation-titre'; titre.textContent = 'Réserver un échange de 30 minutes';
+      var fermer = document.createElement('button'); fermer.type = 'button'; fermer.className = 'bouton bouton-marine'; fermer.textContent = 'Fermer';
+      fermer.addEventListener('click', function () { fenetre.close(); });
+      tete.appendChild(titre); tete.appendChild(fermer);
+      var cadre = document.createElement('iframe'); cadre.title = 'Planning de rendez-vous de Pierrick Briand'; cadre.src = CONFIG.rdvIntegre;
+      var secours = document.createElement('p'); secours.className = 'reservation-secours';
+      var lien = document.createElement('a'); lien.href = CONFIG.rdv; lien.target = '_blank'; lien.rel = 'noopener'; lien.textContent = 'Ouvrir l’agenda dans un nouvel onglet';
+      secours.appendChild(document.createTextNode('Le planning ne s’affiche pas ? ')); secours.appendChild(lien);
+      fenetre.appendChild(tete); fenetre.appendChild(cadre); fenetre.appendChild(secours);
+      fenetre.addEventListener('click', function (ev) { if (ev.target === fenetre) fenetre.close(); }); // clic sur le fond
+      document.body.appendChild(fenetre);
+    }
+    fenetre.showModal();
+  }
+  if (window.HTMLDialogElement) {
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest ? ev.target.closest('a[data-rdv]') : null;
+      if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return; // clic modifié : le lien s'ouvre normalement
+      ev.preventDefault();
+      ouvrirReservation();
+    });
+  }
 
   /* ---------------- Prochains jours libres ---------------- */
   function dateEnClair(iso) {
@@ -34,7 +69,7 @@
       .then(function (rep) {
         if (!rep || !rep.ok || !Array.isArray(rep.jours) || !rep.jours.length) return;
         var jours = rep.jours.filter(function (j) { return /^\d{4}-\d{2}-\d{2}$/.test(j); }).slice(0, 3);
-        if (!jours.length) return;
+        if (jours.length < 3) return; // moins de trois dates : la carte garde son invitation à réserver
         liste.textContent = '';
         jours.forEach(function (j) { var li = document.createElement('li'); li.textContent = dateEnClair(j); liste.appendChild(li); });
         $('#dispos').hidden = false;

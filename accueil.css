@@ -82,7 +82,8 @@ ul{margin:0}
 .dispos{width:100%;border-top:1px solid rgba(255,255,255,.28);padding-top:16px;display:flex;flex-direction:column;gap:8px}
 .dispos ul{list-style:none;padding:0;font-size:.9375rem;display:flex;flex-direction:column;gap:4px}
 .dispos .note{font-size:.75rem;color:var(--clair)}
-.dispos a{color:#fff;font-size:.875rem}
+.dispos a:not(.bouton){color:#fff;font-size:.875rem}
+.dispos .bouton{align-self:center}
 
 /* ---------- Cartes ---------- */
 .rangee{display:flex;flex-wrap:wrap;gap:24px}
@@ -150,7 +151,17 @@ ul{margin:0}
 .formulaire .mention a{color:#fff}
 .formulaire .erreur{color:#FFD9D9;font-weight:500;min-height:1.5em}
 .merci{font-size:1rem;line-height:1.6}
+.merci:focus{outline:none}
 .merci strong{display:block;font-size:1.25rem;font-weight:500;margin-bottom:8px}
+
+/* ---------- Réservation dans la page ---------- */
+.reservation{width:min(960px,calc(100vw - 32px));height:min(760px,calc(100vh - 32px));padding:0;border:0;border-radius:20px;background:#fff;color:var(--encre);overflow:hidden}
+.reservation[open]{display:flex;flex-direction:column}
+.reservation::backdrop{background:rgba(20,33,59,.7)}
+.reservation-tete{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--trait)}
+.reservation-tete h2{font-size:1.125rem}
+.reservation iframe{flex:1;width:100%;border:0;min-height:0}
+.reservation-secours{padding:10px 20px;font-size:.8125rem;color:var(--texte);border-top:1px solid var(--trait)}
 
 /* ---------- Pied de page ---------- */
 .pied{margin-top:72px;background:var(--nuit);color:var(--clair);font-size:.875rem}
