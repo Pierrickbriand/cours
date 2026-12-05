@@ -252,6 +252,17 @@ ul{margin:0}
 .faits div{flex:1 1 180px;min-width:0}
 .faits dt{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--rose-clair)}
 .faits dd{margin:0;font-weight:500}
+.hero-atelier{display:flex;flex-wrap:wrap;gap:32px;align-items:center}
+.hero-atelier-texte{flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.apercu{flex:0 1 360px;min-width:0;margin:0;background:#fff;color:var(--encre);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.apercu-titre{font-weight:500;color:var(--marine)}
+.apercu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.apercu li{display:flex;gap:12px;align-items:baseline;background:var(--fond);border-radius:12px;padding:10px 12px;font-size:.9375rem}
+.apercu strong{flex:none;min-width:48px;font-weight:500;color:var(--turquoise)}
+.apercu figcaption{font-size:.75rem;color:var(--texte)}
+.recit{max-width:720px;display:flex;flex-direction:column;gap:16px;font-size:1.0625rem;color:var(--texte)}
+.etape{flex:1 1 220px}
+.etape .moment{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--turquoise)}
 .objectifs{background:#fff;border:1px solid var(--trait);border-radius:20px;padding:24px 24px 24px 44px;color:var(--texte);display:flex;flex-direction:column;gap:12px}
 .partie{flex:1 1 460px}
 .partie .moment{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--turquoise)}

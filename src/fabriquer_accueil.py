@@ -433,6 +433,7 @@ def page_accueil():
       <article class="carte carte-nuit tiers sombre">
         <h3>L'Atelier du formateur</h3>
         <p>Mon application de gestion&nbsp;: agenda, suivi des étudiants, prospection, devis et préparation de la facturation.</p>
+        <a class="lien-carte" href="/atelier-du-formateur">Lire comment je l'ai construit</a>
       </article>
       <article class="carte carte-nuit tiers sombre">
         <h3>Des cours interactifs</h3>
@@ -632,6 +633,136 @@ def page_formation(f):
 </html>
 """
 
+ATELIER_FAIT = [
+    ("Agenda et séances", "Il lit mon agenda, repère les séances de chaque école et signale les écarts de planning."),
+    ("Suivi des étudiants", "Il rassemble la progression, les travaux rendus et les notes, critère par critère."),
+    ("Prospection et clients", "Il garde la trace de chaque contact, de chaque échange et de la prochaine action."),
+    ("Devis et facturation", "Il prépare les devis et les éléments de facturation à partir des séances faites."),
+    ("Alertes", "Il me prévient quand un travail manque, quand une séance approche ou quand une relance attend."),
+    ("Lien avec ce site", "Une demande de programme ou une réservation crée la fiche du contact, sans ressaisie."),
+]
+ATELIER_ETAPES = [
+    ("Étape 1", "Je décris le besoin", "En français, avec mes mots et un cas réel de ma semaine."),
+    ("Étape 2", "Je valide une maquette", "L'IA dessine l'écran. Rien n'est codé avant mon accord."),
+    ("Étape 3", "L'IA code et teste", "Chaque version passe des essais automatiques avant la livraison."),
+    ("Étape 4", "J'installe et j'essaie", "Je vérifie sur mes vraies données. Je signale ce qui ne va pas."),
+]
+ATELIER_RETIENS = [
+    ("Le métier passe avant la technique", "Je sais ce qu'un formateur doit suivre. C'est cette connaissance qui guide l'IA."),
+    ("De petites livraisons", "Une fonction à la fois, essayée le jour même. Les grandes refontes échouent."),
+    ("L'IA se trompe, je vérifie", "Je relis chaque écran et je protège mes données. Elles restent dans mon espace Google."),
+]
+ATELIER_APERCU = [
+    ("9 h 00", "Séance · Marketing digital · groupe B"),
+    ("3", "travaux à évaluer"),
+    ("1", "devis à relancer"),
+    ("2", "étudiants sans rendu cette semaine"),
+]
+
+
+def page_atelier():
+    chemin = "/atelier-du-formateur"
+    intro = "L'application qui gère mon activité de formateur. Je l'ai conçue avec l'IA, sans être développeur."
+    cartes = lambda liste: "\n".join(f"""      <article class="carte tiers">
+        <h3>{t(a)}</h3>
+        <p>{t(b)}</p>
+      </article>""" for a, b in liste)
+    etapes = "\n".join(f"""      <article class="carte etape">
+        <p class="moment">{t(m)}</p>
+        <h3>{t(a)}</h3>
+        <p>{t(b)}</p>
+      </article>""" for m, a, b in ATELIER_ETAPES)
+    lignes = "\n".join(f"""          <li><strong>{t(a)}</strong> <span>{t(b)}</span></li>""" for a, b in ATELIER_APERCU)
+    formation = "/formations/creer-application-metier"
+    donnees = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "name": "L'Atelier du formateur", "description": intro, "url": SITE + chemin, "inLanguage": "fr-FR",
+         "author": {"@type": "Person", "@id": SITE + "/#pierrick-briand", "name": "Pierrick Briand", "url": SITE + "/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Mes outils", "item": SITE + "/#preuves"},
+            {"@type": "ListItem", "position": 2, "name": "L'Atelier du formateur", "item": SITE + chemin}]},
+    ]}
+    return tete("L'Atelier du formateur – une application conçue avec l'IA | Pierrick Briand", intro, chemin, donnees) + f"""<body>
+{entete(False)}
+<main id="contenu">
+  <section class="hero-formation sombre">
+    <div class="conteneur">
+      <p class="fil"><a href="/#preuves">Mes outils</a> · La preuve par les outils</p>
+      <div class="hero-atelier">
+        <div class="hero-atelier-texte">
+          <h1>L'Atelier du formateur</h1>
+          <p class="hero-intro">{t(intro)}</p>
+          <dl class="faits">
+            <div><dt>Version</dt><dd>5.315, au 5&nbsp;décembre&nbsp;2026</dd></div>
+            <div><dt>Code</dt><dd>26&#8239;000 lignes, aucune écrite à la main</dd></div>
+            <div><dt>Contrôle</dt><dd>28 bancs d'essais automatiques</dd></div>
+          </dl>
+        </div>
+        <figure class="apercu" aria-label="Illustration de l'écran d'accueil de l'Atelier, avec des données fictives">
+          <p class="apercu-titre">Aujourd'hui</p>
+          <ul>
+{lignes}
+          </ul>
+          <figcaption>Illustration, données fictives</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-pourquoi">
+    <p class="etiquette">Le point de départ</p>
+    <h2 class="titre-section" id="t-pourquoi">Pourquoi je l'ai construit</h2>
+    <div class="recit">
+      <p>J'interviens dans une dizaine d'établissements. Chacun a son planning, ses groupes et ses règles de facturation.</p>
+      <p>Je passais d'un tableur à un agenda, puis à ma messagerie. Aucun outil du marché ne couvrait mon métier en entier.</p>
+      <p>J'ai donc décrit mon besoin à une IA. Nous avons construit l'outil pas à pas, une fonction après l'autre.</p>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-fait">
+    <p class="etiquette">Au quotidien</p>
+    <h2 class="titre-section" id="t-fait">Ce qu'il fait chaque jour</h2>
+    <div class="rangee">
+{cartes(ATELIER_FAIT)}
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-comment">
+    <p class="etiquette">La méthode</p>
+    <h2 class="titre-section" id="t-comment">Comment je l'ai construit</h2>
+    <div class="rangee">
+{etapes}
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-retiens">
+    <p class="etiquette">Les leçons</p>
+    <h2 class="titre-section" id="t-retiens">Ce que j'en retiens</h2>
+    <div class="rangee">
+{cartes(ATELIER_RETIENS)}
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-appel">
+    <div class="appel sombre">
+      <div>
+        <p class="etiquette">Et pour votre métier</p>
+        <h2 id="t-appel">Vous voulez construire le vôtre&nbsp;?</h2>
+        <p>{t("C'est l'objet de ma formation « Créer une application métier avec l'IA, sans être développeur ».")}</p>
+      </div>
+      <div class="appel-actions">
+        <a class="bouton bouton-clair bouton-grand" href="{formation}">Voir la formation</a>
+        <a class="bouton bouton-fantome bouton-grand" href="{RDV}" target="_blank" rel="noopener" data-rdv>Réserver un échange de 30&nbsp;minutes</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+{PIED}
+<script src="/accueil.js" defer></script>
+</body>
+</html>
+"""
+
 
 def ecrire(chemin, contenu):
     cible = os.path.join(RACINE, chemin)
@@ -645,7 +776,8 @@ def main():
     ecrire("index.html", page_accueil())
     for f in FORMATIONS:
         ecrire(f"formations/{f['cle']}.html", page_formation(f))
-    pages = ["/", "/simulations"] + [f"/formations/{f['cle']}" for f in FORMATIONS]
+    ecrire("atelier-du-formateur.html", page_atelier())
+    pages = ["/", "/simulations", "/atelier-du-formateur"] + [f"/formations/{f['cle']}" for f in FORMATIONS]
     ecrire("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{MAJ}</lastmod></url>\n" for p in pages) + "</urlset>\n")
     ecrire("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /connexion\nDisallow: /compte\nDisallow: /signer/\n\nSitemap: {SITE}/sitemap.xml\n")
