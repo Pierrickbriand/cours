@@ -1,0 +1,651 @@
+#!/usr/bin/env python3
+"""Fabrique l'accueil « formateur » de pierrickbriand.fr, les pages des formations, robots.txt et sitemap.xml.
+
+Usage : python3 src/fabriquer_accueil.py   (depuis la racine du dépôt « cours »)
+
+Les textes des formations sont ici, dans FORMATIONS : pour en corriger une, modifier ce fichier puis relancer.
+Ce dossier « src » n'est pas mis en ligne (voir .assetsignore).
+"""
+import html
+import json
+import os
+import re
+
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://pierrickbriand.fr"
+RDV = "https://calendar.app.google/65meyYWGSbjqdfsQA"
+LETTRE = "https://www.linkedin.com/newsletters/p%C3%A9dagogie-ia-et-terrain-6907701356967424000/"
+LINKEDIN = "https://www.linkedin.com/in/pierrickbriand/"
+MAJ = "2026-12-05"
+NB = " "  # espace insécable
+
+
+def t(texte):
+    """Texte vers HTML, avec les espaces insécables de la typographie française."""
+    x = html.escape(texte, quote=False)
+    for signe in (":", ";", "!", "?", "»"):
+        x = x.replace(" " + signe, "&nbsp;" + signe)
+    x = x.replace("« ", "«&nbsp;")
+    x = re.sub(r"(\d) (h|jours|ans|minutes)\b", r"\1&nbsp;\2", x)
+    return x.replace(NB, "&nbsp;")
+
+
+ETABLISSEMENTS = [
+    "Nantes Université", "Groupe Talis", "Audencia", "IONIS Education Group", "UCO", "Eduservices", "CNAM",
+    "Vatel", "Eureka Education", "CCI Pays de la Loire", "Groupe Sup de Vinci", "ISO Nantes", "iA Sup'",
+]
+
+DUREE_LIBRE = "D'une demi-journée à deux jours, selon votre équipe"
+MODALITES = ("Un ordinateur par participant. Nous fixons ensemble la taille du groupe, les prérequis "
+             "et les exemples, tirés de votre secteur et de vos propres cas.")
+
+FORMATIONS = [
+    {
+        "cle": "ia-formateurs",
+        "public_court": "Formateurs",
+        "titre": "L'IA au service de la mission de formateur",
+        "carte": "Préparer ses séances, créer des supports et évaluer avec l'IA. Animée pour la CCI en 2026.",
+        "intro": "Deux jours pour préparer ses séances, créer ses supports et publier un cours avec l'IA générative. Chaque formateur travaille sur sa propre formation.",
+        "public": "Formateurs et responsables pédagogiques",
+        "duree": "2 jours, de 9 h à 17 h",
+        "format": "En salle, ateliers pratiques",
+        "titre_objectifs": "À la fin des deux jours, chaque formateur sait :",
+        "objectifs": [
+            "choisir l'outil d'IA générative adapté à chaque étape de son travail de formateur",
+            "créer vite des contenus et des supports adaptés à son public",
+            "concevoir des activités qui font participer les apprenants",
+            "alléger ses tâches administratives et la promotion de sa formation",
+            "constituer sa propre boîte à outils d'IA pour la formation",
+        ],
+        "titre_programme": "Quatre parties, de la découverte à la publication",
+        "programme": [
+            ("Jour 1 · matin", "Découvrir Claude", "Comprendre ce que fait une IA générative et ce qu'elle ne fait pas. Rédiger ses premières consignes et les améliorer."),
+            ("Jour 1 · après-midi", "Travailler avec Claude", "Joindre ses documents, créer un projet avec ses instructions et enregistrer une compétence, par exemple son style d'écriture."),
+            ("Jour 2 · matin", "Concevoir sa formation", "Formuler ses objectifs avec la taxonomie de Bloom, puis bâtir le déroulé et les activités de sa propre formation."),
+            ("Jour 2 · après-midi", "Fabriquer et publier son cours", "Produire une page de cours interactive avec Claude et la mettre en ligne."),
+        ],
+        "emporte": ("Le dossier du formateur", "Un cahier de commande de sa formation et une feuille de route pour la suite, rédigés pendant les deux jours."),
+        "methode": ("Un guide pas à pas, sans diaporama", "Les participants suivent une page interactive que j'ai conçue pour cette formation. Elle reste accessible après la session."),
+        "reference": ("La CCI Pays de la Loire", "Formation proposée aux formateurs des centres de la CCI. Dernière session : Angers, 26 et 27 octobre 2026."),
+        "appel": "Parlons de vos formateurs et de vos dates",
+    },
+    {
+        "cle": "decouvrir-ia-generative",
+        "public_court": "Tous publics",
+        "titre": "Découvrir l'IA générative",
+        "carte": "Comprendre le fonctionnement, rédiger des consignes efficaces, connaître les limites et les risques.",
+        "intro": "Une première formation pour une équipe qui débute. Vos collaborateurs comprennent l'outil, rédigent de bonnes consignes et repartent avec des usages sûrs.",
+        "public": "Toute équipe qui débute avec l'IA",
+        "duree": DUREE_LIBRE,
+        "format": "En salle ou à distance, ateliers pratiques",
+        "titre_objectifs": "À la fin de la formation, chaque participant sait :",
+        "objectifs": [
+            "expliquer simplement comment fonctionnent les modèles de texte et d'image",
+            "rédiger une consigne précise : rôle, contexte, tâche, ton et format",
+            "améliorer un résultat par essais successifs, en expliquant chaque correction",
+            "produire des textes pour plusieurs canaux et des visuels fidèles à une charte",
+            "repérer les limites : erreurs, biais, droits d'auteur",
+            "placer l'IA dans son travail de façon mesurée et responsable",
+        ],
+        "titre_programme": "Quatre temps, de la compréhension à la mise en pratique",
+        "programme": [
+            ("Temps 1", "Comprendre", "Ce que font les modèles, ce qu'ils ne font pas, et une première consigne."),
+            ("Temps 2", "Écrire", "Un laboratoire éditorial : un même message décliné pour plusieurs canaux, corrigé pas à pas."),
+            ("Temps 3", "Créer", "Des visuels cohérents avec une charte graphique, et le contrôle de ce qui est produit."),
+            ("Temps 4", "Mettre en pratique", "Une production complète sur un cas de votre entreprise, présentée au groupe."),
+        ],
+        "emporte": ("Ses consignes types", "Chaque participant repart avec ses consignes testées et une production complète sur un cas réel."),
+        "methode": ("Faire d'abord, expliquer ensuite", "Chaque notion passe par un exercice sur ordinateur, dans une page interactive qui guide le travail."),
+        "reference": ("Des écoles de commerce et de communication", "Formation animée du Bachelor au Mastère, avec une campagne complète comme fil rouge."),
+        "appel": "Parlons de votre équipe et de ses usages",
+    },
+    {
+        "cle": "ia-fonctions-entreprise",
+        "public_court": "Services de l'entreprise",
+        "titre": "L'IA dans les fonctions de l'entreprise",
+        "carte": "Prospection des commerciaux, contenus du service communication, études du service marketing : un atelier par métier.",
+        "intro": "Chaque service a ses tâches et ses contraintes. La formation avance fonction par fonction : chacun travaille sur les cas de son métier.",
+        "public": "Services commercial, communication, marketing, ressources humaines, gestion",
+        "duree": DUREE_LIBRE,
+        "format": "En salle, un atelier par fonction",
+        "titre_objectifs": "À la fin de la formation, chaque service sait :",
+        "objectifs": [
+            "repérer, dans son métier, les tâches que l'IA accélère ou améliore",
+            "optimiser la prospection des commerciaux : veille, ciblage, messages",
+            "produire les contenus du service communication, notamment pour les réseaux sociaux",
+            "appuyer le service marketing dans ses études et ses plans",
+            "appliquer des règles d'usage communes à toute l'entreprise",
+        ],
+        "titre_programme": "Un atelier par fonction, puis un projet commun",
+        "programme": [
+            ("Atelier 1", "Marketing, communication et relation client", "Étude d'un marché, contenus, réponses aux clients."),
+            ("Atelier 2", "Ressources humaines et juridique", "Rédaction, synthèse de documents, points de vigilance sur les données personnelles."),
+            ("Atelier 3", "Finance et opérations", "Lecture de tableaux, contrôle des chiffres, suivi de l'activité."),
+            ("Atelier 4", "Le projet commun", "Un cas qui mobilise plusieurs services, pour fixer des habitudes de travail partagées."),
+        ],
+        "emporte": ("Un projet par service", "Chaque service repart avec ses instructions rédigées et un cas traité de bout en bout."),
+        "methode": ("Vos cas, vos documents", "Les ateliers partent des tâches réelles de vos équipes. Vous choisissez les fonctions à couvrir."),
+        "reference": ("Des écoles de management", "Module animé en quatre séances, avec une marque comme fil rouge pour tous les ateliers."),
+        "appel": "Parlons de vos services et de leurs priorités",
+    },
+    {
+        "cle": "strategie-gouvernance-ia",
+        "public_court": "Dirigeants et encadrants",
+        "titre": "Stratégie et gouvernance de l'IA",
+        "carte": "Cadrer un projet d'IA, estimer ses coûts et son retour, fixer les règles et rester conforme au RGPD.",
+        "intro": "Pour ceux qui décident et qui répondent des choix. La formation donne une méthode pour cadrer un projet d'IA, le chiffrer avec prudence et fixer les règles.",
+        "public": "Dirigeants, encadrants, responsables de projet",
+        "duree": DUREE_LIBRE,
+        "format": "En salle, étude de cas et mise en situation",
+        "titre_objectifs": "À la fin de la formation, chaque participant sait :",
+        "objectifs": [
+            "cadrer un projet d'IA en sept composants",
+            "décomposer les coûts d'une solution d'IA en cinq postes",
+            "estimer un retour sur investissement prudent : gains divisés par deux, coûts doublés",
+            "situer les parties prenantes selon leur intérêt et leur pouvoir",
+            "poser les repères de gouvernance : politique d'IA, registre des systèmes, comité",
+            "respecter le RGPD et le règlement européen sur l'IA, avec un humain dans la boucle",
+            "garder un regard critique sur les promesses des éditeurs",
+        ],
+        "titre_programme": "Du cadrage à la décision",
+        "programme": [
+            ("Temps 1", "Piloter un projet d'IA", "Cadrage, parties prenantes, conduite du changement."),
+            ("Temps 2", "Gouverner un projet d'IA", "Politique d'IA, registre des systèmes, systèmes à haut risque, responsabilité."),
+            ("Temps 3", "Du cadrage au dossier défendable", "Coûts, retour sur investissement prudent, risques et parades."),
+            ("Temps 4", "Décider en comité", "Chaque groupe instruit un dossier et motive sa décision."),
+        ],
+        "emporte": ("Un dossier de cadrage", "Chaque participant repart avec un dossier de cadrage et une décision motivée, sur un projet de son entreprise."),
+        "methode": ("Une décision à prendre", "La formation se termine par un comité de gouvernance simulé : on y défend un projet, chiffres à l'appui."),
+        "reference": ("Une école de management", "Formation animée en Bachelor 3, en séminaires et en cours, sur des cas d'entreprises."),
+        "appel": "Parlons de vos projets d'IA et de vos règles",
+    },
+    {
+        "cle": "ia-metiers-vente",
+        "public_court": "Équipes commerciales",
+        "titre": "L'IA dans les métiers de la vente",
+        "carte": "Prospecter, préparer un rendez-vous et suivre ses clients avec l'IA.",
+        "intro": "Pour des commerciaux qui vendent à des entreprises. Ils gagnent du temps sur la prospection et construisent un outil de suivi adapté à leur cycle de vente.",
+        "public": "Commerciaux, ingénieurs d'affaires, responsables commerciaux",
+        "duree": DUREE_LIBRE,
+        "format": "En salle, ateliers pratiques",
+        "titre_objectifs": "À la fin de la formation, chaque commercial sait :",
+        "objectifs": [
+            "repérer les tâches commerciales que l'IA accélère ou améliore",
+            "rédiger une consigne structurée et l'améliorer par essais successifs",
+            "mener une veille, qualifier des prospects et personnaliser ses messages",
+            "rédiger le cahier de commande d'un outil : utilisateurs, fonctions, données",
+            "suivre son activité : objectifs, relances, tableau de bord",
+            "respecter le RGPD et le règlement européen sur l'IA dans un outil commercial",
+        ],
+        "titre_programme": "De la prospection à l'outil de suivi",
+        "programme": [
+            ("Temps 1", "L'IA et le métier de commercial", "Ce qui change dans le métier, ce qui ne change pas."),
+            ("Temps 2", "Optimiser sa prospection", "Veille, ciblage, messages personnalisés, préparation du rendez-vous."),
+            ("Temps 3", "Cadrer son outil et protéger les données", "Le cahier de commande d'une application d'aide à la vente."),
+            ("Temps 4", "Construire et piloter", "Une première version de l'outil, reliée à la messagerie, à l'agenda et à un tableau de suivi."),
+        ],
+        "emporte": ("Un kit de prospection", "Ses consignes de veille et de messages, et le cahier de commande de son outil de suivi."),
+        "methode": ("La preuve par l'exemple", "Je montre mon propre outil de prospection, construit avec l'IA, puis chacun adapte la méthode à son activité."),
+        "reference": ("Des Mastères d'ingénieurs d'affaires", "Formation animée auprès de futurs ingénieurs d'affaires en alternance."),
+        "appel": "Parlons de votre équipe commerciale",
+    },
+    {
+        "cle": "ia-strategie-marketing",
+        "public_court": "Équipes marketing",
+        "titre": "Intégrer l'IA dans sa stratégie marketing",
+        "carte": "Étude de marché, positionnement, contenus : l'IA à chaque étape du plan.",
+        "intro": "L'IA au service d'une stratégie marketing existante : comprendre les outils, analyser ses données clients, puis placer l'IA dans le plan de la marque, avec méthode.",
+        "public": "Responsables et chargés de marketing",
+        "duree": DUREE_LIBRE,
+        "format": "En salle ou à distance, ateliers pratiques",
+        "titre_objectifs": "À la fin de la formation, chaque participant sait :",
+        "objectifs": [
+            "expliquer les notions clés de l'IA et leur rôle en marketing",
+            "choisir un outil adapté à une tâche marketing et justifier ce choix",
+            "rédiger une consigne efficace, la tester et l'améliorer",
+            "analyser des données clients, segmenter et personnaliser, en contrôlant les résultats",
+            "intégrer l'IA dans une stratégie marketing existante, avec ses indicateurs",
+            "repérer les risques éthiques et juridiques : RGPD, règlement européen sur l'IA",
+        ],
+        "titre_programme": "Trois temps, des outils à la stratégie",
+        "programme": [
+            ("Temps 1", "Comprendre l'IA et ses outils marketing", "Les notions, les outils, la rédaction de consignes."),
+            ("Temps 2", "L'IA au service du client", "Données clients, segmentation, personnalisation, contrôle des résultats."),
+            ("Temps 3", "Intégrer l'IA dans la stratégie", "La place de l'IA dans le plan de la marque, ses indicateurs et ses limites."),
+        ],
+        "emporte": ("Un journal d'usage", "Les consignes testées, les résultats obtenus et la place de l'IA dans le plan marketing de la marque."),
+        "methode": ("Un regard critique", "Chaque résultat produit par l'IA est vérifié : qualité, erreurs repérées, limites."),
+        "reference": ("Des Bachelors en marketing et commerce", "Module animé auprès de responsables commerciaux et marketing en formation."),
+        "appel": "Parlons de votre marque et de votre plan",
+    },
+    {
+        "cle": "creer-application-metier",
+        "public_court": "Fonctions support",
+        "titre": "Créer son application métier avec l'IA",
+        "carte": "Sans savoir coder, construire un outil de suivi ou de gestion dans Google Workspace.",
+        "intro": "Aucune connaissance en programmation n'est demandée. Chaque participant part d'un besoin de son service et construit, avec l'IA, un outil qui fonctionne.",
+        "public": "Ressources humaines, gestion, administration, toute fonction support",
+        "duree": DUREE_LIBRE,
+        "format": "En salle, un projet par participant ou par groupe",
+        "titre_objectifs": "À la fin de la formation, chaque participant sait :",
+        "objectifs": [
+            "cadrer une idée d'application : utilisateurs, fonctions, données",
+            "construire une page avec l'IA, sans écrire de code soi-même",
+            "tester son outil et le corriger",
+            "le relier à une base de données simple, dans un tableur",
+            "présenter son application et prévoir la suite",
+        ],
+        "titre_programme": "Cinq étapes, de l'idée à la présentation",
+        "programme": [
+            ("Étape 1", "Cadrer son application", "Le besoin, les utilisateurs, les données nécessaires."),
+            ("Étape 2", "Construire sa page", "Une première version produite avec l'IA, à partir du cahier de commande."),
+            ("Étape 3", "Tester et améliorer", "Les essais, les erreurs, les corrections."),
+            ("Étape 4", "Brancher ses données", "L'outil lit et enregistre dans un tableur partagé."),
+            ("Étape 5", "Présenter", "Chaque projet est présenté au groupe, avec ses limites et ses prochaines étapes."),
+        ],
+        "emporte": ("Une application qui fonctionne", "Un outil utilisable dès le lendemain, et la méthode pour en construire d'autres."),
+        "methode": ("Je ne suis pas développeur", "J'ai construit ainsi mon propre outil de gestion. Je transmets une méthode que j'utilise chaque jour."),
+        "reference": ("Des Mastères en ressources humaines et en hôtellerie", "En atelier, un groupe a conçu une application de suivi du budget formation de son entreprise."),
+        "appel": "Parlons de l'outil qui manque à votre service",
+    },
+]
+
+
+def entete(accueil):
+    p = "" if accueil else "/"
+    return f"""<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<header class="entete sombre">
+  <div class="conteneur entete-interieur">
+    <a class="marque" href="/" aria-label="Pierrick Briand, accueil">Pierrick Briand</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="lien-nav" href="{p}#formations">Formations IA</a>
+      <a class="lien-nav" href="{p}#preuves">Mes outils</a>
+      <a class="lien-nav" href="{p}#parcours">Parcours</a>
+      <a class="lien-nav" href="/simulations">Simulations</a>
+      <a class="bouton bouton-fantome" href="/connexion">S'identifier</a>
+      <a class="bouton bouton-clair" href="{p}#contact">Réserver un échange</a>
+    </nav>
+  </div>
+</header>
+"""
+
+
+PIED = f"""<footer class="pied sombre">
+  <div class="conteneur pied-interieur">
+    <span>© 2026 Pierrick Briand. Tous droits réservés.<br>Déclaration d'activité n°&nbsp;52&nbsp;44&nbsp;08717&nbsp;44. Cet enregistrement ne vaut pas agrément de l'État.</span>
+    <span>Exonération de TVA, article 261-4-4°&nbsp;a du CGI · <a href="/mentions">Mentions légales</a> · <a href="/mentions#donnees">Vos données</a></span>
+  </div>
+</footer>
+"""
+
+
+def tete(titre, description, chemin, donnees):
+    return f"""<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(titre)}</title>
+<meta name="description" content="{html.escape(description)}">
+<link rel="canonical" href="{SITE}{chemin}">
+<meta name="theme-color" content="#14213B">
+<meta property="og:title" content="{html.escape(titre)}">
+<meta property="og:description" content="{html.escape(description)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{SITE}{chemin}">
+<meta property="og:image" content="{SITE}/assets/portrait-2026.webp">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3D66'/%3E%3Ccircle cx='32' cy='26' r='12' fill='%23C9E2F7'/%3E%3Cpath d='M12 56v-8a20 20 0 0 1 40 0v8z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/accueil.css">
+<script type="application/ld+json">{json.dumps(donnees, ensure_ascii=False)}</script>
+</head>
+"""
+
+
+PERSONNE = {
+    "@type": "Person", "@id": SITE + "/#pierrick-briand", "name": "Pierrick Briand", "url": SITE + "/",
+    "image": SITE + "/assets/portrait-2026.webp", "jobTitle": "Ingénieur pédagogique, formateur en intelligence artificielle",
+    "description": "Formateur indépendant en intelligence artificielle générative et en marketing, pour les entreprises et l'enseignement supérieur.",
+    "knowsAbout": ["Intelligence artificielle générative", "Ingénierie pédagogique", "Marketing digital", "Gouvernance de l'IA", "Formation professionnelle"],
+    "alumniOf": {"@type": "CollegeOrUniversity", "name": "Université de Rennes 1"},
+    "address": {"@type": "PostalAddress", "addressRegion": "Pays de la Loire", "addressCountry": "FR"},
+    "sameAs": [LINKEDIN],
+}
+
+
+def page_accueil():
+    cartes = "\n".join(
+        f"""        <article class="carte formation">
+          <p class="public">{t(f['public_court'])}</p>
+          <h3><a href="/formations/{f['cle']}">{t(f['titre'])}</a></h3>
+          <p>{t(f['carte'])}</p>
+          <a class="lien-carte" href="/formations/{f['cle']}" aria-label="Voir le programme détaillé : {html.escape(f['titre'])}">Voir le programme détaillé</a>
+        </article>""" for f in FORMATIONS)
+    options = "\n".join(f"""              <option data-cle="{f['cle']}">{t(f['titre'])}</option>""" for f in FORMATIONS)
+    puces = "\n".join(f"        <li>{t(n)}</li>" for n in ETABLISSEMENTS) + "\n" + "\n".join(f'        <li aria-hidden="true">{t(n)}</li>' for n in ETABLISSEMENTS)
+    donnees = {"@context": "https://schema.org", "@graph": [
+        PERSONNE,
+        {"@type": "ProfessionalService", "@id": SITE + "/#formations-ia", "name": "Pierrick Briand – Formations en intelligence artificielle",
+         "url": SITE + "/", "image": SITE + "/assets/portrait-2026.webp", "founder": {"@id": SITE + "/#pierrick-briand"},
+         "areaServed": [{"@type": "AdministrativeArea", "name": "Pays de la Loire"}, {"@type": "AdministrativeArea", "name": "Bretagne"}],
+         "address": {"@type": "PostalAddress", "addressRegion": "Pays de la Loire", "addressCountry": "FR"},
+         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Formations IA", "itemListElement": [
+             {"@type": "Offer", "itemOffered": {"@type": "Course", "name": f["titre"], "url": f"{SITE}/formations/{f['cle']}"}} for f in FORMATIONS]}},
+        {"@type": "WebSite", "@id": SITE + "/#site", "url": SITE + "/", "name": "Pierrick Briand", "inLanguage": "fr-FR"},
+    ]}
+    return tete("Formateur IA à Nantes – Pierrick Briand, ingénieur pédagogique",
+                "Formations à l'intelligence artificielle générative pour les entreprises, les écoles et les organismes de formation, en Pays de la Loire et en Bretagne. Sept formations, par la pratique.",
+                "/", donnees) + f"""<body data-accueil>
+{entete(True)}
+<main id="contenu">
+  <section class="hero sombre" id="top">
+    <div class="bulles" aria-hidden="true"></div>
+    <div class="conteneur hero-grille">
+      <div class="hero-texte">
+        <p class="etiquette">Formateur en intelligence artificielle · Pays de la Loire et Bretagne</p>
+        <h1>Formez vos équipes et vos étudiants à l'IA, par la pratique</h1>
+        <p class="hero-intro">Je suis Pierrick Briand, ingénieur pédagogique. Je forme salariés et étudiants à l'IA générative, sur leurs propres cas. Chaque participant construit un outil utile à son métier.</p>
+        <div class="hero-actions">
+          <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener">Réserver un échange de 30&nbsp;minutes</a>
+          <a class="bouton bouton-fantome bouton-grand" href="/presentation-pierrick-briand.pdf" download>Télécharger ma présentation (PDF)</a>
+        </div>
+        <div class="hero-chiffres">
+          <div><strong>20&nbsp;ans</strong>de formation</div>
+          <div><strong>684,5&nbsp;h</strong>dispensées en 2025</div>
+          <div><strong>276</strong>apprenants en 2025</div>
+        </div>
+      </div>
+      <aside class="carte-portrait" aria-label="Pierrick Briand">
+        <img src="/assets/portrait-2026.webp" alt="Portrait de Pierrick Briand" width="220" height="220" fetchpriority="high">
+        <div>
+          <p class="nom">Pierrick Briand</p>
+          <p class="role">Ingénieur pédagogique depuis 2016</p>
+        </div>
+        <div class="dispos">
+          <p class="etiquette">Prochaines disponibilités</p>
+          <div id="dispos" hidden>
+            <ul id="dispos-liste"></ul>
+            <p class="note">Dates à confirmer lors de notre échange.</p>
+          </div>
+          <p id="dispos-attente">Mon agenda est ouvert à la réservation.</p>
+          <a href="{RDV}" target="_blank" rel="noopener">Choisir un créneau d'échange</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-publics">
+    <p class="etiquette">Deux publics, deux réponses</p>
+    <h2 class="titre-section" id="t-publics">Vous dirigez une entreprise ou un centre de formation&nbsp;?</h2>
+    <div class="rangee">
+      <article class="carte carte-large">
+        <h3>Entreprises et collectivités</h3>
+        <p>Vos équipes testent l'IA chacune de leur côté. Il leur manque une méthode, des règles de prudence et des cas d'usage adaptés à leur métier.</p>
+        <ul>
+          <li>une demi-journée pour découvrir et cadrer les usages&nbsp;;</li>
+          <li>une journée d'atelier sur vos propres documents&nbsp;;</li>
+          <li>deux jours pour construire un outil métier&nbsp;;</li>
+          <li>dans vos locaux ou dans une école partenaire.</li>
+        </ul>
+        <a class="bouton bouton-marine" href="#contact">Demander une proposition</a>
+      </article>
+      <article class="carte carte-large">
+        <h3>Écoles, CFA et organismes de formation</h3>
+        <p>Vous cherchez un intervenant qui tient une classe et suit chaque étudiant. Mes cours sont interactifs et je vous rends une progression lisible.</p>
+        <ul>
+          <li>IA générative, de l'initiation au projet d'application&nbsp;;</li>
+          <li>IA appliquée au marketing et à la vente&nbsp;;</li>
+          <li>marketing digital et marketing stratégique&nbsp;;</li>
+          <li>suivi d'alternants et coordination pédagogique.</li>
+        </ul>
+        <a class="bouton bouton-turquoise" href="#contact">Voir mes disponibilités</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="conteneur section" id="formations" aria-labelledby="t-formations">
+    <p class="etiquette">Formations IA</p>
+    <h2 id="t-formations">Sept formations, adaptées à votre métier</h2>
+    <p class="chapeau">Chaque formation part de vos cas réels et de vos outils. Durée et tarif dépendent de votre public&nbsp;: demandez le programme, je vous réponds sous 48&nbsp;heures ouvrées.</p>
+    <div class="grille-formations">
+{cartes}
+        <article class="carte carte-nuit formation sombre">
+          <p class="public">Sur mesure</p>
+          <h3>Votre besoin n'est pas dans la liste&nbsp;?</h3>
+          <p>Je construis la formation à partir de vos métiers, de vos outils et de vos contraintes.</p>
+          <a class="lien-carte" href="#contact">Parler de mon projet</a>
+        </article>
+    </div>
+  </section>
+
+  <section class="conteneur section" id="preuves" aria-labelledby="t-preuves">
+    <p class="etiquette">La preuve par les outils</p>
+    <h2 id="t-preuves">Je ne commente pas l'IA&nbsp;: je construis avec elle, chaque jour</h2>
+    <p class="chapeau">Je ne suis pas développeur. J'ai conçu ces trois outils avec l'IA, pour mon propre métier. C'est cette méthode que je transmets.</p>
+    <div class="rangee">
+      <article class="carte carte-nuit tiers sombre">
+        <h3>L'Atelier du formateur</h3>
+        <p>Mon application de gestion&nbsp;: agenda, suivi des étudiants, prospection, devis et préparation de la facturation.</p>
+      </article>
+      <article class="carte carte-nuit tiers sombre">
+        <h3>Des cours interactifs</h3>
+        <p>Chaque étudiant répond dans la page du cours. Je suis sa progression et j'évalue ses travaux critère par critère.</p>
+      </article>
+      <article class="carte carte-nuit tiers sombre">
+        <h3>Des simulations de gestion</h3>
+        <p>Les apprenants décident, mesurent les conséquences et progressent, guidés par un coach IA.</p>
+        <a class="lien-carte" href="/simulations">Découvrir les simulations</a>
+      </article>
+    </div>
+    <div class="bandeau">
+      <p class="etiquette">Écoles et groupes où j'ai enseigné</p>
+      <ul class="defile">
+{puces}
+      </ul>
+    </div>
+  </section>
+
+  <section class="conteneur section" id="parcours" aria-labelledby="t-parcours">
+    <p class="etiquette">Parcours</p>
+    <h2 class="titre-section" id="t-parcours">Vingt ans de formation, dont onze en IUT</h2>
+    <div class="parcours">
+      <div class="parcours-etapes">
+        <div class="etape">
+          <p class="date">Depuis 2016</p>
+          <h3>Ingénieur pédagogique et formateur indépendant</h3>
+          <p>Marketing et IA générative, du Bachelor au MBA. Dix ans de partenariat avec Apolearn&nbsp;: conception de parcours de formation en ligne avec les équipes pédagogiques.</p>
+        </div>
+        <div class="etape">
+          <p class="date">2005 – 2016</p>
+          <h3>Responsable de formation et enseignant en marketing</h3>
+          <p>IUT de Saint-Nazaire, Nantes Université. Onze ans en DUT Techniques de commercialisation&nbsp;: programmes, coordination des intervenants.</p>
+        </div>
+      </div>
+      <div class="parcours-diplomes carte">
+        <h3>Diplômes et certifications</h3>
+        <p class="diplome"><strong>Master d'ingénierie pédagogique, mention bien</strong><br>Intitulé du diplôme&nbsp;: métiers de la formation en économie-gestion. Université Rennes&nbsp;1, 2016.</p>
+        <p class="diplome"><strong>Certification marketing digital et automatisation</strong><br>LiveMentor, 2026 (RS6710).</p>
+        <p class="diplome"><strong>Conception et évaluation de dispositifs</strong><br>CNAM Nantes, 2012.</p>
+      </div>
+    </div>
+    <div class="lettre sombre">
+      <div>
+        <p class="etiquette">Lettre d'information</p>
+        <h3>«&nbsp;Pédagogie, IA et terrain&nbsp;»</h3>
+        <p>Ma veille sur l'IA générative appliquée à la formation, suivie par 9&nbsp;500 abonnés sur LinkedIn.</p>
+      </div>
+      <a class="bouton bouton-clair bouton-grand" href="{LETTRE}" target="_blank" rel="noopener">S'abonner sur LinkedIn</a>
+    </div>
+  </section>
+
+  <section class="conteneur section" id="contact" aria-labelledby="t-contact">
+    <div class="contact sombre">
+      <div class="contact-texte">
+        <p class="etiquette">Parlons de votre besoin</p>
+        <h2 id="t-contact">Demandez un programme, un tarif ou une date</h2>
+        <p>Je vous réponds sous 48&nbsp;heures ouvrées, avec une proposition adaptée.</p>
+        <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener">Réserver un échange de 30&nbsp;minutes</a>
+        <a class="bouton bouton-fantome bouton-grand" href="/presentation-pierrick-briand.pdf" download>Télécharger ma présentation (PDF)</a>
+      </div>
+      <form class="formulaire" id="demande" novalidate>
+        <p class="etiquette">Qui êtes-vous&nbsp;?</p>
+        <div class="champs">
+          <div class="champ"><label for="c-prenom">Prénom</label><input id="c-prenom" type="text" autocomplete="given-name" maxlength="40" required></div>
+          <div class="champ"><label for="c-nom">Nom</label><input id="c-nom" type="text" autocomplete="family-name" maxlength="60" required></div>
+          <div class="champ"><label for="c-fonction">Fonction</label><input id="c-fonction" type="text" autocomplete="organization-title" maxlength="80"></div>
+          <div class="champ"><label for="c-org">Organisme</label><input id="c-org" type="text" autocomplete="organization" maxlength="100" required></div>
+          <div class="champ"><label for="c-ville">Ville</label><input id="c-ville" type="text" autocomplete="address-level2" maxlength="60"></div>
+          <div class="champ"><label for="c-mail">Adresse e-mail</label><input id="c-mail" type="email" autocomplete="email" maxlength="120" required></div>
+          <div class="champ"><label for="c-tel">Téléphone (facultatif)</label><input id="c-tel" type="tel" autocomplete="tel" maxlength="30"></div>
+        </div>
+        <p class="etiquette">Quel est votre besoin&nbsp;?</p>
+        <div class="champs">
+          <div class="champ"><label for="c-besoin">Formation souhaitée</label>
+            <select id="c-besoin">
+{options}
+              <option data-cle="intervenant">Un intervenant pour mes étudiants</option>
+              <option data-cle="simulation">Une simulation de gestion</option>
+              <option data-cle="autre">Autre demande</option>
+            </select></div>
+          <div class="champ"><label for="c-public">Public et nombre de participants</label><input id="c-public" type="text" maxlength="160"></div>
+          <div class="champ"><label for="c-lieu">Lieu de la formation</label>
+            <select id="c-lieu"><option>Dans nos locaux</option><option>À distance</option><option>À définir</option></select></div>
+          <div class="champ"><label for="c-periode">Période souhaitée</label><input id="c-periode" type="text" maxlength="80"></div>
+        </div>
+        <div class="champ"><label for="c-msg">Précisions (facultatif)</label><textarea id="c-msg" rows="3" maxlength="600"></textarea></div>
+        <div class="piege" aria-hidden="true"><label for="c-site">Ne remplissez pas ce champ</label><input id="c-site" type="text" tabindex="-1" autocomplete="off"></div>
+        <fieldset class="canal">
+          <legend>Je préfère être recontacté</legend>
+          <label><input type="radio" name="c-canal" value="e-mail" checked> par e-mail</label>
+          <label><input type="radio" name="c-canal" value="téléphone"> par téléphone</label>
+        </fieldset>
+        <p class="erreur" id="demande-erreur" role="alert"></p>
+        <button class="bouton bouton-clair bouton-grand" id="demande-envoyer" type="submit">Envoyer ma demande</button>
+        <p class="mention">En envoyant, vous acceptez d'être recontacté au sujet de votre demande. Vous recevez aussitôt un e-mail de confirmation qui explique la suite. Vos données sont conservées 12&nbsp;mois au plus et effacées sur simple demande. <a href="/mentions#donnees">Vos données</a>.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+{PIED}
+<script src="/accueil.js" defer></script>
+</body>
+</html>
+"""
+
+
+def page_formation(f):
+    objectifs = "\n".join(f"      <li>{t(o)}{'.' if i == len(f['objectifs']) - 1 else '&nbsp;;'}</li>" for i, o in enumerate(f["objectifs"]))
+    parties = "\n".join(
+        f"""      <article class="carte partie">
+        <p class="moment">{t(m)}</p>
+        <h3>{t(ti)}</h3>
+        <p>{t(x)}</p>
+      </article>""" for m, ti, x in f["programme"])
+    blocs = "\n".join(
+        f"""      <article class="carte tiers">
+        <p class="etiquette">{etq}</p>
+        <h3>{t(b[0])}</h3>
+        <p>{t(b[1])}</p>
+      </article>""" for etq, b in (("Ce que chacun emporte", f["emporte"]), ("Méthode", f["methode"]), ("Déjà animée pour", f["reference"])))
+    chemin = f"/formations/{f['cle']}"
+    donnees = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Course", "name": f["titre"], "description": f["intro"], "url": SITE + chemin, "inLanguage": "fr-FR",
+         "provider": {"@type": "Person", "@id": SITE + "/#pierrick-briand", "name": "Pierrick Briand", "url": SITE + "/"},
+         "audience": {"@type": "Audience", "audienceType": f["public"]}, "teaches": f["objectifs"]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Formations IA", "item": SITE + "/#formations"},
+            {"@type": "ListItem", "position": 2, "name": f["titre"], "item": SITE + chemin}]},
+    ]}
+    contact = f"/?formation={f['cle']}#contact"
+    return tete(f"{f['titre']} – Formation IA | Pierrick Briand", f["intro"], chemin, donnees) + f"""<body>
+{entete(False)}
+<main id="contenu">
+  <section class="hero-formation sombre">
+    <div class="conteneur">
+      <p class="fil"><a href="/#formations">Formations IA</a> · {t(f['public_court'])}</p>
+      <h1>{t(f['titre'])}</h1>
+      <p class="hero-intro">{t(f['intro'])}</p>
+      <dl class="faits">
+        <div><dt>Public</dt><dd>{t(f['public'])}</dd></div>
+        <div><dt>Durée</dt><dd>{t(f['duree'])}</dd></div>
+        <div><dt>Format</dt><dd>{t(f['format'])}</dd></div>
+        <div><dt>Outil principal</dt><dd>Claude</dd></div>
+      </dl>
+      <div class="hero-actions">
+        <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener">Réserver un échange de 30&nbsp;minutes</a>
+        <a class="bouton bouton-fantome bouton-grand" href="{contact}">Demander le programme et le tarif</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-objectifs">
+    <p class="etiquette">Objectifs</p>
+    <h2 class="titre-section" id="t-objectifs">{t(f['titre_objectifs'])}</h2>
+    <ul class="objectifs">
+{objectifs}
+    </ul>
+  </section>
+
+  <section class="conteneur section" id="programme" aria-labelledby="t-programme">
+    <p class="etiquette">Programme</p>
+    <h2 class="titre-section" id="t-programme">{t(f['titre_programme'])}</h2>
+    <div class="rangee">
+{parties}
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-label="Méthode et références">
+    <div class="rangee">
+{blocs}
+    </div>
+    <div class="modalites">
+      <p><strong>Modalités pratiques.</strong> {t(MODALITES)}</p>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-appel">
+    <div class="appel sombre">
+      <div>
+        <p class="etiquette">Cette formation pour votre équipe</p>
+        <h2 id="t-appel">{t(f['appel'])}</h2>
+        <p>Trente minutes en visio suffisent pour cadrer le besoin. Vous recevez ensuite le programme adapté et le devis.</p>
+      </div>
+      <div class="appel-actions">
+        <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener">Réserver un échange de 30&nbsp;minutes</a>
+        <a class="bouton bouton-fantome bouton-grand" href="{contact}">Demander le programme et le tarif</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+{PIED}
+</body>
+</html>
+"""
+
+
+def ecrire(chemin, contenu):
+    cible = os.path.join(RACINE, chemin)
+    os.makedirs(os.path.dirname(cible), exist_ok=True)
+    assert chr(8212) not in contenu, "tiret cadratin dans " + chemin
+    with open(cible, "w", encoding="utf-8") as fic:
+        fic.write(contenu)
+
+
+def main():
+    ecrire("index.html", page_accueil())
+    for f in FORMATIONS:
+        ecrire(f"formations/{f['cle']}.html", page_formation(f))
+    pages = ["/", "/simulations"] + [f"/formations/{f['cle']}" for f in FORMATIONS]
+    ecrire("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{MAJ}</lastmod></url>\n" for p in pages) + "</urlset>\n")
+    ecrire("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /connexion\nDisallow: /compte\nDisallow: /signer/\n\nSitemap: {SITE}/sitemap.xml\n")
+    print(len(pages), "pages publiques,", len(FORMATIONS), "formations")
+
+
+if __name__ == "__main__":
+    main()

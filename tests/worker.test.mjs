@@ -42,6 +42,25 @@ test("pages et ressources du site public : accessibles sans jeton", async () => 
   }
 });
 
+test("accueil formateur : simulations, formations, référencement accessibles sans jeton", async () => {
+  for (const p of ["/simulations", "/simulations.html", "/accueil.css", "/accueil.js", "/robots.txt", "/sitemap.xml", "/formations/ia-formateurs", "/formations/ia-formateurs.html", "/assets/portrait-2026.webp"]) {
+    const res = await get(p);
+    assert.equal(res.status, 200, p);
+  }
+  for (const p of ["/formations", "/formations/"]) {
+    const res = await get(p);
+    assert.equal(res.status, 308, p);
+    assert.equal(res.headers.get("Location"), "/#formations");
+  }
+});
+
+test("le dossier des formations n'ouvre aucun cours", async () => {
+  for (const p of ["/formations/../iag-vatel/index.html", "/formations/..%2Fiag-vatel/index.html", "/formationsx/page.html", "/formation/page.html", "/simulations/x.html", "/accueil.css/../iag-vatel/"]) {
+    const res = await get(p);
+    assert.equal(await leaked(res), false, p);
+  }
+});
+
 test("page HTML d'un cours sans jeton : renvoi vers la connexion", async () => {
   const res = await worker.fetch(new Request(ORIGIN + "/cours-test/", { headers: { Accept: "text/html" } }), env);
   assert.equal(res.status, 302);

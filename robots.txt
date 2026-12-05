@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /connexion
+Disallow: /compte
+Disallow: /signer/
+
+Sitemap: https://pierrickbriand.fr/sitemap.xml
