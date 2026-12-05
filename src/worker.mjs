@@ -9,9 +9,12 @@ const PUBLIC_PATHS = new Set([
   "/", "/index.html", "/connexion", "/connexion.html", "/connexion.js",
   "/compte", "/compte.html", "/compte.js",
   "/mentions", "/mentions.html", "/style.css", "/script.js",
+  // Accueil « formateur » (5 décembre 2026) : la vitrine des simulations a sa propre page.
+  "/simulations", "/simulations.html", "/accueil.css", "/accueil.js",
+  "/robots.txt", "/sitemap.xml", "/presentation-pierrick-briand.pdf",
 ]);
-// Ressources du site public (images, polices) : un seul dossier, jamais un cours.
-const PUBLIC_PREFIXES = ["/assets/"];
+// Ressources du site public (images, polices) et pages des formations : deux dossiers, jamais un cours.
+const PUBLIC_PREFIXES = ["/assets/", "/formations/"];
 const isPublic = (path) => PUBLIC_PATHS.has(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 // Page de signature des devis (/signer/) : publique, sans jeton de cours. Liste fermée de fichiers,
 // jamais un préfixe : tout autre fichier du dossier reste refusé. Le jeton de signature (?s=) est contrôlé
@@ -164,6 +167,10 @@ export default {
       return denied(request, 405, "Méthode non autorisée");
     }
 
+    // « /formations » sans page : retour à la liste des formations de l'accueil.
+    if (path === "/formations" || path === "/formations/") {
+      return new Response(null, { status: 308, headers: { Location: "/#formations" } });
+    }
     if (isPublic(path)) return env.ASSETS.fetch(request);
 
     // « /signer » sans barre finale : redirection à la main, pour garder le jeton (?s=) dans l'adresse.
