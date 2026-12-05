@@ -541,7 +541,13 @@ html[data-skin=blanc][data-dark] .sm.err,html[data-skin=blanc][data-dark] .sl.er
 html[data-skin=blanc][data-dark] .sl.omi{background:#4d3515;color:#ffd9a0;border-color:#f0a95a}
 html[data-skin=blanc][data-dark] .sim-ok,html[data-skin=blanc][data-dark] .sim-best,html[data-skin=blanc][data-dark] .sim-ex{background:#1f3a2a;color:#c8efd3;border-color:#6dd58c}
 @media print{.sim-bar,.sim-lex{display:none}}
-.groups:has(.sim){grid-template-columns:1fr!important}
+
+/* Zone « Votre réponse » : les groupes s'empilent sur toute la largeur ; dans un groupe, les champs courts se rangent en deux colonnes,
+   les zones de texte, tableaux, choix multiples et simulateurs prennent toute la largeur. */
+.groups{grid-template-columns:1fr}
+fieldset{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));align-items:start}
+fieldset>.f:has(textarea),fieldset>.f.ftab,fieldset>.f:has(.checks),fieldset>.f:has(.sim){grid-column:1/-1}
+fieldset>.f:only-child{grid-column:1/-1}
 /* ================= APPARENCES SOBRES ================= */
 html[data-skin=editorial]{
   --navy:#F4F0E8;--navy2:#FFFDF9;--ink:#1F2A3C;--ink2:#465163;--ink3:#7A8291;
