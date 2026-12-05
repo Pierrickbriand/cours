@@ -154,14 +154,88 @@ ul{margin:0}
 .merci:focus{outline:none}
 .merci strong{display:block;font-size:1.25rem;font-weight:500;margin-bottom:8px}
 
-/* ---------- Réservation dans la page ---------- */
-.reservation{width:min(960px,calc(100vw - 32px));height:min(760px,calc(100vh - 32px));padding:0;border:0;border-radius:20px;background:#fff;color:var(--encre);overflow:hidden}
+/* ---------- Réservation dans la page : créneau, coordonnées, confirmation ---------- */
+.reservation{width:min(960px,calc(100vw - 32px));height:min(720px,calc(100vh - 32px));padding:0;border:0;border-radius:20px;background:#fff;color:var(--encre);overflow:hidden}
 .reservation[open]{display:flex;flex-direction:column}
 .reservation::backdrop{background:rgba(20,33,59,.7)}
-.reservation-tete{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--trait)}
-.reservation-tete h2{font-size:1.125rem}
-.reservation iframe{flex:1;width:100%;border:0;min-height:0}
-.reservation-secours{padding:10px 20px;font-size:.8125rem;color:var(--texte);border-top:1px solid var(--trait)}
+.rdv-tete{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:20px 28px;background:var(--nuit);color:#fff}
+.rdv-tete h2{color:#fff;font-size:1.375rem;line-height:1.2}
+.rdv-tete :focus-visible{outline-color:#fff}
+.rdv-surtitre{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--rose)}
+.rdv-tete .rdv-surtitre{color:var(--rose-clair)}
+.rdv-etapes{list-style:none;margin:0;display:flex;flex-wrap:wrap;gap:8px;padding:14px 28px;border-bottom:1px solid var(--trait);font-size:.875rem}
+.rdv-etapes li{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--fond);color:var(--texte)}
+.rdv-etapes li.actif{background:var(--marine);color:#fff;font-weight:500}
+.rdv-sans-etapes .rdv-etapes{display:none}
+.rdv-corps{flex:1;min-height:0;display:flex;overflow:hidden}
+.rdv-cote{flex:none;width:300px;padding:28px;background:var(--fond);display:flex;flex-direction:column;align-items:flex-start;gap:16px;font-size:.875rem;color:var(--texte)}
+.rdv-cote img{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 30%}
+.rdv-cote h3{font-size:1.125rem}
+.rdv-cote ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.rdv-lien{font:inherit;color:var(--turquoise);background:none;border:0;padding:0;min-height:44px;text-decoration:underline;cursor:pointer}
+.rdv-lien:hover{color:var(--marine)}
+.rdv-choix,.rdv-form{flex:1;min-width:0;padding:24px 28px;display:flex;flex-direction:column;gap:16px;overflow:auto}
+.rdv-form{gap:12px;padding-block:20px}
+.rdv-semaine{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.rdv-semaine h3{font-size:1.125rem}
+.rdv-fleches{display:flex;gap:8px}
+.rdv-fleche{font:inherit;font-size:1.25rem;line-height:1;width:44px;height:44px;border-radius:50%;border:1px solid rgba(31,61,102,.3);background:#fff;color:var(--marine);cursor:pointer}
+.rdv-fleche:disabled,.rdv-jour:disabled{opacity:.45;cursor:default}
+.rdv-jours{display:flex;gap:8px}
+.rdv-jour{font:inherit;flex:1;min-width:0;background:#fff;color:var(--marine);border:1px solid rgba(31,61,102,.2);border-radius:14px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rdv-jour.actif{background:var(--marine);border-color:var(--marine);color:#fff}
+.rdv-jour-nom{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.rdv-jour-num{font-size:1.25rem;font-weight:500}
+.rdv-jour-etat{font-size:.6875rem}
+.rdv-legende{font-size:.875rem;color:var(--texte);margin-bottom:10px}
+.rdv-heures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rdv-heure{font:inherit;font-weight:500;min-height:48px;background:#fff;color:var(--marine);border:1px solid rgba(31,61,102,.3);border-radius:12px;padding:8px;cursor:pointer}
+.rdv-heure:hover,.rdv-jour:not(:disabled):not(.actif):hover{border-color:var(--marine)}
+.rdv-heure.actif{background:var(--turquoise);border-color:var(--turquoise);color:#fff}
+.rdv-pied{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding-top:16px;border-top:1px solid var(--trait)}
+.rdv-resume{font-size:.875rem;color:var(--texte)}
+.rdv-resume strong{font-weight:500;color:var(--encre)}
+.rdv-pied .bouton:disabled{opacity:.45;cursor:default}
+.rdv-avis{background:#FBEDF0;color:#7A2A3F;border-radius:12px;padding:12px 16px;font-size:.875rem}
+.rdv-modes{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:12px;font-size:.9375rem}
+.rdv-modes legend{padding:0;margin-bottom:6px;font-size:.875rem}
+.rdv-mode{flex:1 1 200px;display:flex;gap:10px;align-items:center;min-height:48px;padding:0 14px;border:1px solid rgba(31,61,102,.3);border-radius:12px;cursor:pointer}
+.rdv-mode:has(input:checked){border-color:var(--turquoise);background:#E8F3F2}
+.rdv-mode input{accent-color:var(--turquoise);width:18px;height:18px;margin:0}
+.rdv-champs{display:flex;flex-wrap:wrap;gap:12px}
+.rdv-champ{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.875rem}
+.rdv-champ.large{flex-basis:100%}
+.rdv-champ input{font:inherit;font-size:1rem;color:var(--encre);background:#fff;padding:10px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(31,61,102,.3);width:100%}
+.rdv-erreur{color:#A32036;font-weight:500;font-size:.875rem}
+.rdv-erreur:empty{display:none}
+.rdv-note{flex:1 1 220px;min-width:0;font-size:.75rem;color:var(--texte)}
+.rdv-form .rdv-pied{border-top:0;padding-top:0;flex-wrap:nowrap}
+.rdv-pied .bouton{flex:none}
+.rdv-centre{align-items:center;justify-content:center;padding:28px;text-align:center}
+.rdv-attente{color:var(--texte)}
+.rdv-message{max-width:480px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.rdv-message:focus{outline:none}
+.rdv-message h3{font-size:1.5rem}
+.rdv-message p:not(.rdv-surtitre){color:var(--texte)}
+.rdv-repli{flex-direction:column;overflow:hidden}
+.rdv-repli iframe{flex:1;width:100%;border:0;min-height:0}
+.rdv-secours{padding:10px 20px;font-size:.8125rem;color:var(--texte);border-top:1px solid var(--trait)}
+@media (max-width:760px){
+  .reservation{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  .rdv-tete{padding:16px}
+  .rdv-tete h2{font-size:1.125rem}
+  .rdv-etapes{padding:10px 16px}
+  .rdv-etapes li:not(.actif) span + span{display:none}
+  .rdv-corps{flex-direction:column;overflow:auto}
+  .rdv-cote{width:auto;padding:16px;gap:8px}
+  .rdv-cote img,.rdv-cote ul{display:none}
+  .rdv-choix,.rdv-form{flex:none;padding:16px;overflow:visible}
+  .rdv-form .rdv-pied{flex-wrap:wrap}
+  .rdv-pied .bouton{flex:1 1 100%}
+  .rdv-heures{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rdv-centre{flex:1}
+  .rdv-repli{flex:1}
+}
 
 /* ---------- Pied de page ---------- */
 .pied{margin-top:72px;background:var(--nuit);color:var(--clair);font-size:.875rem}
