@@ -747,7 +747,7 @@ def page_atelier():
       <div>
         <p class="etiquette">Et pour votre métier</p>
         <h2 id="t-appel">Vous voulez construire le vôtre&nbsp;?</h2>
-        <p>{t("C'est l'objet de ma formation « Créer une application métier avec l'IA, sans être développeur ».")}</p>
+        <p>{t("C'est l'objet de ma formation « Créer son application métier avec l'IA ». Aucune connaissance en programmation n'est demandée.")}</p>
       </div>
       <div class="appel-actions">
         <a class="bouton bouton-clair bouton-grand" href="{formation}">Voir la formation</a>
