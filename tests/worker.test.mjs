@@ -43,7 +43,7 @@ test("pages et ressources du site public : accessibles sans jeton", async () => 
 });
 
 test("accueil formateur : simulations, formations, référencement accessibles sans jeton", async () => {
-  for (const p of ["/simulations", "/simulations.html", "/accueil.css", "/accueil.js", "/robots.txt", "/sitemap.xml", "/formations/ia-formateurs", "/formations/ia-formateurs.html", "/assets/portrait-2026.webp"]) {
+  for (const p of ["/atelier-du-formateur", "/atelier-du-formateur.html", "/simulations", "/simulations.html", "/accueil.css", "/accueil.js", "/robots.txt", "/sitemap.xml", "/formations/ia-formateurs", "/formations/ia-formateurs.html", "/assets/portrait-2026.webp"]) {
     const res = await get(p);
     assert.equal(res.status, 200, p);
   }
