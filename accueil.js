@@ -22,6 +22,19 @@
 
   var $ = function (s) { return document.querySelector(s); };
 
+  /* ---------------- Origine d'une campagne ----------------
+     Un lien de campagne porte une marque : pierrickbriand.fr/?de=linkedin. Elle suit le visiteur de page en page,
+     ajoutée aux liens internes, sans rien écrire sur son appareil. Elle part avec une demande ou une réservation. */
+  var origine = (new URLSearchParams(location.search).get('de') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20);
+  if (origine) {
+    Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+      var h = a.getAttribute('href');
+      if (!h || h.charAt(0) !== '/' || h.charAt(1) === '/' || /[?&]de=/.test(h) || /\.pdf(\?|#|$)/.test(h)) return; // liens internes seulement
+      var ancre = h.indexOf('#') >= 0 ? h.slice(h.indexOf('#')) : '', base = ancre ? h.slice(0, h.indexOf('#')) : h;
+      a.setAttribute('href', base + (base.indexOf('?') >= 0 ? '&' : '?') + 'de=' + origine + ancre);
+    });
+  }
+
   /* ---------------- Réservation d'un échange, dans la page ----------------
      Les boutons « Réserver un échange » ouvrent une fenêtre en trois étapes : le créneau, les coordonnées, la confirmation.
      Les créneaux viennent de l'Atelier du formateur, qui les lit dans Google Agenda et y crée le rendez-vous.
@@ -184,7 +197,7 @@
       erreur.textContent = ''; envoyer.disabled = true; envoyer.textContent = 'Réservation en cours…';
       var reprendre = function (texte) { erreur.textContent = texte; envoyer.disabled = false; envoyer.textContent = 'Confirmer le rendez-vous'; };
       var corps = { action: 'collecte', type: 'rdv', consentement: true, debut: rdv.jour + 'T' + rdv.heure, mode: mode, prenom: v('r-prenom'), nom: v('r-nom'), fonction: v('r-fonction'),
-        organisme: v('r-org'), email: v('r-mail'), tel: v('r-tel'), besoin: v('r-besoin'), piege: ip.value };
+        organisme: v('r-org'), email: v('r-mail'), tel: v('r-tel'), besoin: v('r-besoin'), piege: ip.value, de: origine };
       // Corps en texte brut : le navigateur n'envoie pas de pré-requête, ce que l'Atelier (Apps Script) exige.
       fetch(CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corps) })
         .then(function (r) { return r.json(); })
@@ -317,7 +330,7 @@
     var d = {
       type: 'formation', prenom: val('c-prenom'), nom: val('c-nom'), fonction: val('c-fonction'), organisme: val('c-org'), ville: val('c-ville'),
       email: val('c-mail'), tel: val('c-tel'), besoin: val('c-besoin'), public: val('c-public'), lieu: val('c-lieu'), periode: val('c-periode'),
-      message: val('c-msg'), canal: (form.querySelector('input[name="c-canal"]:checked') || {}).value || 'e-mail', piege: val('c-site')
+      message: val('c-msg'), canal: (form.querySelector('input[name="c-canal"]:checked') || {}).value || 'e-mail', piege: val('c-site'), de: origine
     };
     var manque = !d.prenom ? 'c-prenom' : !d.nom ? 'c-nom' : !d.organisme ? 'c-org' : !emailValide(d.email) ? 'c-mail' : (d.canal === 'téléphone' && !d.tel) ? 'c-tel' : '';
     if (manque) {
