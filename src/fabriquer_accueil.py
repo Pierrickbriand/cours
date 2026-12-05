@@ -349,7 +349,7 @@ def page_accueil():
         <h1>Formez vos équipes et vos étudiants à l'IA, par la pratique</h1>
         <p class="hero-intro">Je suis Pierrick Briand, ingénieur pédagogique. Je forme salariés et étudiants à l'IA générative, sur leurs propres cas. Chaque participant construit un outil utile à son métier.</p>
         <div class="hero-actions">
-          <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener">Réserver un échange de 30&nbsp;minutes</a>
+          <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener" data-rdv>Réserver un échange de 30&nbsp;minutes</a>
           <a class="bouton bouton-fantome bouton-grand" href="/presentation-pierrick-briand.pdf" download>Télécharger ma présentation (PDF)</a>
         </div>
         <div class="hero-chiffres">
@@ -370,8 +370,8 @@ def page_accueil():
             <ul id="dispos-liste"></ul>
             <p class="note">Dates à confirmer lors de notre échange.</p>
           </div>
-          <p id="dispos-attente">Mon agenda est ouvert à la réservation.</p>
-          <a href="{RDV}" target="_blank" rel="noopener">Choisir un créneau d'échange</a>
+          <p id="dispos-attente">Choisissez un créneau de 30&nbsp;minutes dans mon agenda.</p>
+          <a class="bouton bouton-clair" href="{RDV}" target="_blank" rel="noopener" data-rdv>Voir les créneaux</a>
         </div>
       </aside>
     </div>
@@ -487,7 +487,7 @@ def page_accueil():
         <p class="etiquette">Parlons de votre besoin</p>
         <h2 id="t-contact">Demandez un programme, un tarif ou une date</h2>
         <p>Je vous réponds sous 48&nbsp;heures ouvrées, avec une proposition adaptée.</p>
-        <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener">Réserver un échange de 30&nbsp;minutes</a>
+        <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener" data-rdv>Réserver un échange de 30&nbsp;minutes</a>
         <a class="bouton bouton-fantome bouton-grand" href="/presentation-pierrick-briand.pdf" download>Télécharger ma présentation (PDF)</a>
       </div>
       <form class="formulaire" id="demande" novalidate>
@@ -576,7 +576,7 @@ def page_formation(f):
         <div><dt>Outil principal</dt><dd>Claude</dd></div>
       </dl>
       <div class="hero-actions">
-        <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener">Réserver un échange de 30&nbsp;minutes</a>
+        <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener" data-rdv>Réserver un échange de 30&nbsp;minutes</a>
         <a class="bouton bouton-fantome bouton-grand" href="{contact}">Demander le programme et le tarif</a>
       </div>
     </div>
@@ -615,7 +615,7 @@ def page_formation(f):
         <p>Trente minutes en visio suffisent pour cadrer le besoin. Vous recevez ensuite le programme adapté et le devis.</p>
       </div>
       <div class="appel-actions">
-        <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener">Réserver un échange de 30&nbsp;minutes</a>
+        <a class="bouton bouton-clair bouton-grand" href="{RDV}" target="_blank" rel="noopener" data-rdv>Réserver un échange de 30&nbsp;minutes</a>
         <a class="bouton bouton-fantome bouton-grand" href="{contact}">Demander le programme et le tarif</a>
       </div>
     </div>
@@ -623,6 +623,7 @@ def page_formation(f):
 </main>
 
 {PIED}
+<script src="/accueil.js" defer></script>
 </body>
 </html>
 """
