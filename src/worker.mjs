@@ -13,10 +13,12 @@ const PUBLIC_PATHS = new Set([
   "/simulations", "/simulations.html", "/accueil.css", "/accueil.js",
   // Page « L'Atelier du formateur » (5 décembre 2026) : récit public, aucune donnée.
   "/atelier-du-formateur", "/atelier-du-formateur.html",
+  "/decouvrir-un-cours-interactif",
   "/robots.txt", "/sitemap.xml", "/presentation-pierrick-briand.pdf",
 ]);
 // Ressources du site public (images, polices) et pages des formations : deux dossiers, jamais un cours.
-const PUBLIC_PREFIXES = ["/assets/", "/formations/"];
+// Cours de démonstration (5 décembre 2026) : ouvert sans connexion, il n'envoie rien à l'Atelier. Un seul dossier, nommé en entier.
+const PUBLIC_PREFIXES = ["/assets/", "/formations/", "/decouvrir-un-cours-interactif/"];
 const isPublic = (path) => PUBLIC_PATHS.has(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 // Page de signature des devis (/signer/) : publique, sans jeton de cours. Liste fermée de fichiers,
 // jamais un préfixe : tout autre fichier du dossier reste refusé. Le jeton de signature (?s=) est contrôlé

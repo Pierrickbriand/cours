@@ -438,6 +438,8 @@ def page_accueil():
       <article class="carte carte-nuit tiers sombre">
         <h3>Des cours interactifs</h3>
         <p>Chaque étudiant répond dans la page du cours. Je suis sa progression et j'évalue ses travaux critère par critère.</p>
+        <p class="note-carte">Dix minutes, sans inscription. Vos réponses restent dans votre navigateur.</p>
+        <a class="lien-carte" href="/decouvrir-un-cours-interactif/">Essayer un cours</a>
       </article>
       <article class="carte carte-nuit tiers sombre">
         <h3>Des simulations de gestion</h3>
@@ -777,7 +779,7 @@ def main():
     for f in FORMATIONS:
         ecrire(f"formations/{f['cle']}.html", page_formation(f))
     ecrire("atelier-du-formateur.html", page_atelier())
-    pages = ["/", "/simulations", "/atelier-du-formateur"] + [f"/formations/{f['cle']}" for f in FORMATIONS]
+    pages = ["/", "/simulations", "/atelier-du-formateur", "/decouvrir-un-cours-interactif/"] + [f"/formations/{f['cle']}" for f in FORMATIONS]
     ecrire("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{MAJ}</lastmod></url>\n" for p in pages) + "</urlset>\n")
     ecrire("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /connexion\nDisallow: /compte\nDisallow: /signer/\n\nSitemap: {SITE}/sitemap.xml\n")
