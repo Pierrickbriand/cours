@@ -294,7 +294,11 @@ def tete(titre, description, chemin, donnees):
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE}{chemin}">
-<meta property="og:image" content="{SITE}/assets/portrait-2026.webp">
+<meta property="og:image" content="{SITE}/assets/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Formations à l'IA générative – Pierrick Briand">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="fr_FR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3D66'/%3E%3Ccircle cx='32' cy='26' r='12' fill='%23C9E2F7'/%3E%3Cpath d='M12 56v-8a20 20 0 0 1 40 0v8z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
