@@ -54,15 +54,9 @@
             <div><dt>Contrôle</dt><dd>28 bancs d'essais automatiques</dd></div>
           </dl>
         </div>
-        <figure class="apercu" aria-label="Illustration de l'écran d'accueil de l'Atelier, avec des données fictives">
-          <p class="apercu-titre">Aujourd'hui</p>
-          <ul>
-          <li><strong>9&nbsp;h 00</strong> <span>Séance · Marketing digital · groupe B</span></li>
-          <li><strong>3</strong> <span>travaux à évaluer</span></li>
-          <li><strong>1</strong> <span>devis à relancer</span></li>
-          <li><strong>2</strong> <span>étudiants sans rendu cette semaine</span></li>
-          </ul>
-          <figcaption>Illustration, données fictives</figcaption>
+        <figure class="apercu-image">
+          <a href="/assets/atelier/semaine.webp" target="_blank" rel="noopener"><img src="/assets/atelier/semaine.webp" alt="Écran « Semaine » de l'Atelier : agenda de la semaine avec trois cours et un rendez-vous client" width="1440" height="900"></a>
+          <figcaption>Écran réel, données inventées</figcaption>
         </figure>
       </div>
     </div>
@@ -80,32 +74,65 @@
 
   <section class="conteneur section" aria-labelledby="t-fait">
     <p class="etiquette">Au quotidien</p>
-    <h2 class="titre-section" id="t-fait">Ce qu'il fait chaque jour</h2>
-    <div class="rangee">
-      <article class="carte tiers">
-        <h3>Agenda et séances</h3>
-        <p>Il lit mon agenda, repère les séances de chaque école et signale les écarts de planning.</p>
-      </article>
-      <article class="carte tiers">
-        <h3>Suivi des étudiants</h3>
-        <p>Il rassemble la progression, les travaux rendus et les notes, critère par critère.</p>
-      </article>
-      <article class="carte tiers">
-        <h3>Prospection et clients</h3>
-        <p>Il garde la trace de chaque contact, de chaque échange et de la prochaine action.</p>
-      </article>
-      <article class="carte tiers">
-        <h3>Devis et facturation</h3>
-        <p>Il prépare les devis et les éléments de facturation à partir des séances faites.</p>
-      </article>
-      <article class="carte tiers">
-        <h3>Alertes</h3>
-        <p>Il me prévient quand un travail manque, quand une séance approche ou quand une relance attend.</p>
-      </article>
-      <article class="carte tiers">
-        <h3>Lien avec ce site</h3>
-        <p>Une demande de programme ou une réservation crée la fiche du contact, sans ressaisie.</p>
-      </article>
+    <h2 class="titre-section" id="t-fait">Ce qu'il fait, écran par écran</h2>
+    <p class="section-intro">Ouvrez une rubrique pour voir l'Atelier au travail. Ce sont ses vrais écrans. Les écoles, les étudiants, les entreprises et les montants affichés sont inventés.</p>
+    <div class="ecrans">
+      <details class="rubrique" open>
+        <summary><span class="rubrique-titre">Semaine et agenda</span><span class="rubrique-resume">Ma semaine se lit en un coup d'œil.</span></summary>
+        <div class="rubrique-corps">
+          <figure class="ecran">
+            <a href="/assets/atelier/semaine.webp" target="_blank" rel="noopener"><img src="/assets/atelier/semaine.webp" alt="Agenda de la semaine avec trois cours et un rendez-vous client" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>La semaine.</strong> L'Atelier lit mon agenda et reconnaît chaque cours. Un point rouge signale ce qui manque avant une séance.</figcaption>
+          </figure>
+        </div>
+      </details>
+      <details class="rubrique">
+        <summary><span class="rubrique-titre">Cours et suivi des étudiants</span><span class="rubrique-resume">Chaque cours a sa fiche, chaque étudiant sa progression.</span></summary>
+        <div class="rubrique-corps">
+          <figure class="ecran">
+            <a href="/assets/atelier/cours.webp" target="_blank" rel="noopener"><img src="/assets/atelier/cours.webp" alt="Fiche du cours Marketing digital avec les actions rapides" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>La fiche d'un cours.</strong> Les gestes du jour sont au même endroit&nbsp;: écrire aux étudiants avant la séance, ouvrir le direct, partager le lien.</figcaption>
+          </figure>
+          <figure class="ecran">
+            <a href="/assets/atelier/suivi.webp" target="_blank" rel="noopener"><img src="/assets/atelier/suivi.webp" alt="Situation des huit étudiants d'un cours" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>Le suivi des étudiants.</strong> Je vois qui a ouvert le cours, qui est à jour et qui décroche. Un clic prépare le message.</figcaption>
+          </figure>
+        </div>
+      </details>
+      <details class="rubrique">
+        <summary><span class="rubrique-titre">Notes et évaluation par critères</span><span class="rubrique-resume">Corriger, publier et relancer depuis un seul écran.</span></summary>
+        <div class="rubrique-corps">
+          <figure class="ecran">
+            <a href="/assets/atelier/notes.webp" target="_blank" rel="noopener"><img src="/assets/atelier/notes.webp" alt="Tableau des notes de huit étudiants avec leur état" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>Les notes d'une promotion.</strong> Chaque copie a son état&nbsp;: en attente, corrigée, publiée. L'export pour l'école se fait en un clic.</figcaption>
+          </figure>
+          <figure class="ecran">
+            <a href="/assets/atelier/correction.webp" target="_blank" rel="noopener"><img src="/assets/atelier/correction.webp" alt="Fenêtre de correction d'une copie avec quatre critères notés" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>La correction critère par critère.</strong> La grille guide la note. L'étudiant reçoit ses points par critère et un commentaire.</figcaption>
+          </figure>
+        </div>
+      </details>
+      <details class="rubrique">
+        <summary><span class="rubrique-titre">Prospection, devis et factures</span><span class="rubrique-resume">Du premier contact à la facture, sans ressaisie.</span></summary>
+        <div class="rubrique-corps">
+          <figure class="ecran">
+            <a href="/assets/atelier/prospection.webp" target="_blank" rel="noopener"><img src="/assets/atelier/prospection.webp" alt="Liste de six contacts avec leur statut" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>Les contacts.</strong> Écoles et entreprises, avec leur statut et la prochaine action à mener.</figcaption>
+          </figure>
+          <figure class="ecran">
+            <a href="/assets/atelier/contact.webp" target="_blank" rel="noopener"><img src="/assets/atelier/contact.webp" alt="Fiche détaillée d'un organisme" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>La fiche d'un contact.</strong> Une demande de programme ou une réservation sur ce site crée la fiche, sans ressaisie.</figcaption>
+          </figure>
+          <figure class="ecran">
+            <a href="/assets/atelier/affaires.webp" target="_blank" rel="noopener"><img src="/assets/atelier/affaires.webp" alt="Affaires ouvertes avec les montants par étape" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>Les affaires en cours.</strong> Chaque affaire porte un montant, une étape et une date de relance.</figcaption>
+          </figure>
+          <figure class="ecran">
+            <a href="/assets/atelier/devis.webp" target="_blank" rel="noopener"><img src="/assets/atelier/devis.webp" alt="Liste des devis par état, avec leurs montants" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>Les devis.</strong> Le client signe en ligne. Le devis accepté prépare la facture.</figcaption>
+          </figure>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -159,12 +186,12 @@
     <div class="appel sombre">
       <div>
         <p class="etiquette">Et pour votre métier</p>
-        <h2 id="t-appel">Vous voulez construire le vôtre&nbsp;?</h2>
-        <p>C'est l'objet de ma formation «&nbsp;Créer son application métier avec l'IA&nbsp;». Aucune connaissance en programmation n'est demandée.</p>
+        <h2 id="t-appel">Vous voulez la vôtre&nbsp;?</h2>
+        <p>Deux chemins. Vous apprenez à la construire, avec ma formation «&nbsp;Créer son application métier avec l'IA&nbsp;». Ou vous me confiez sa création, à partir de votre métier.</p>
       </div>
       <div class="appel-actions">
         <a class="bouton bouton-clair bouton-grand" href="/formations/creer-application-metier">Voir la formation</a>
-        <a class="bouton bouton-fantome bouton-grand" href="https://calendar.app.google/65meyYWGSbjqdfsQA" target="_blank" rel="noopener" data-rdv>Réserver un échange de 30&nbsp;minutes</a>
+        <a class="bouton bouton-fantome bouton-grand" href="https://calendar.app.google/65meyYWGSbjqdfsQA" target="_blank" rel="noopener" data-rdv>Me confier la création de votre application</a>
       </div>
     </div>
   </section>

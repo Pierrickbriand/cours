@@ -654,6 +654,26 @@ ATELIER_RETIENS = [
     ("De petites livraisons", "Une fonction à la fois, essayée le jour même. Les grandes refontes échouent."),
     ("L'IA se trompe, je vérifie", "Je relis chaque écran et je protège mes données. Elles restent dans mon espace Google."),
 ]
+# Écrans réels de l'Atelier, fabriqués hors ligne à partir de son code, avec un jeu de données entièrement inventé (6 décembre 2026).
+ATELIER_RUBRIQUES = [
+    ("Semaine et agenda", "Ma semaine se lit en un coup d'œil.", [
+        ("semaine", "La semaine.", "L'Atelier lit mon agenda et reconnaît chaque cours. Un point rouge signale ce qui manque avant une séance.", "Agenda de la semaine avec trois cours et un rendez-vous client"),
+    ]),
+    ("Cours et suivi des étudiants", "Chaque cours a sa fiche, chaque étudiant sa progression.", [
+        ("cours", "La fiche d'un cours.", "Les gestes du jour sont au même endroit : écrire aux étudiants avant la séance, ouvrir le direct, partager le lien.", "Fiche du cours Marketing digital avec les actions rapides"),
+        ("suivi", "Le suivi des étudiants.", "Je vois qui a ouvert le cours, qui est à jour et qui décroche. Un clic prépare le message.", "Situation des huit étudiants d'un cours"),
+    ]),
+    ("Notes et évaluation par critères", "Corriger, publier et relancer depuis un seul écran.", [
+        ("notes", "Les notes d'une promotion.", "Chaque copie a son état : en attente, corrigée, publiée. L'export pour l'école se fait en un clic.", "Tableau des notes de huit étudiants avec leur état"),
+        ("correction", "La correction critère par critère.", "La grille guide la note. L'étudiant reçoit ses points par critère et un commentaire.", "Fenêtre de correction d'une copie avec quatre critères notés"),
+    ]),
+    ("Prospection, devis et factures", "Du premier contact à la facture, sans ressaisie.", [
+        ("prospection", "Les contacts.", "Écoles et entreprises, avec leur statut et la prochaine action à mener.", "Liste de six contacts avec leur statut"),
+        ("contact", "La fiche d'un contact.", "Une demande de programme ou une réservation sur ce site crée la fiche, sans ressaisie.", "Fiche détaillée d'un organisme"),
+        ("affaires", "Les affaires en cours.", "Chaque affaire porte un montant, une étape et une date de relance.", "Affaires ouvertes avec les montants par étape"),
+        ("devis", "Les devis.", "Le client signe en ligne. Le devis accepté prépare la facture.", "Liste des devis par état, avec leurs montants"),
+    ]),
+]
 ATELIER_APERCU = [
     ("9 h 00", "Séance · Marketing digital · groupe B"),
     ("3", "travaux à évaluer"),
@@ -674,7 +694,17 @@ def page_atelier():
         <h3>{t(a)}</h3>
         <p>{t(b)}</p>
       </article>""" for m, a, b in ATELIER_ETAPES)
-    lignes = "\n".join(f"""          <li><strong>{t(a)}</strong> <span>{t(b)}</span></li>""" for a, b in ATELIER_APERCU)
+    def ecran(fichier, titre, texte, alt):
+        return f"""          <figure class="ecran">
+            <a href="/assets/atelier/{fichier}.webp" target="_blank" rel="noopener"><img src="/assets/atelier/{fichier}.webp" alt="{t(alt)}" width="1440" height="900" loading="lazy"></a>
+            <figcaption><strong>{t(titre)}</strong> {t(texte)}</figcaption>
+          </figure>"""
+    rubriques = "\n".join(f"""      <details class="rubrique"{' open' if i == 0 else ''}>
+        <summary><span class="rubrique-titre">{t(titre)}</span><span class="rubrique-resume">{t(resume)}</span></summary>
+        <div class="rubrique-corps">
+{chr(10).join(ecran(*e) for e in ecrans)}
+        </div>
+      </details>""" for i, (titre, resume, ecrans) in enumerate(ATELIER_RUBRIQUES))
     formation = "/formations/creer-application-metier"
     donnees = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": "L'Atelier du formateur", "description": intro, "url": SITE + chemin, "inLanguage": "fr-FR",
@@ -699,12 +729,9 @@ def page_atelier():
             <div><dt>Contrôle</dt><dd>28 bancs d'essais automatiques</dd></div>
           </dl>
         </div>
-        <figure class="apercu" aria-label="Illustration de l'écran d'accueil de l'Atelier, avec des données fictives">
-          <p class="apercu-titre">Aujourd'hui</p>
-          <ul>
-{lignes}
-          </ul>
-          <figcaption>Illustration, données fictives</figcaption>
+        <figure class="apercu-image">
+          <a href="/assets/atelier/semaine.webp" target="_blank" rel="noopener"><img src="/assets/atelier/semaine.webp" alt="Écran « Semaine » de l'Atelier : agenda de la semaine avec trois cours et un rendez-vous client" width="1440" height="900"></a>
+          <figcaption>Écran réel, données inventées</figcaption>
         </figure>
       </div>
     </div>
@@ -722,9 +749,10 @@ def page_atelier():
 
   <section class="conteneur section" aria-labelledby="t-fait">
     <p class="etiquette">Au quotidien</p>
-    <h2 class="titre-section" id="t-fait">Ce qu'il fait chaque jour</h2>
-    <div class="rangee">
-{cartes(ATELIER_FAIT)}
+    <h2 class="titre-section" id="t-fait">Ce qu'il fait, écran par écran</h2>
+    <p class="section-intro">Ouvrez une rubrique pour voir l'Atelier au travail. Ce sont ses vrais écrans. Les écoles, les étudiants, les entreprises et les montants affichés sont inventés.</p>
+    <div class="ecrans">
+{rubriques}
     </div>
   </section>
 
@@ -748,12 +776,12 @@ def page_atelier():
     <div class="appel sombre">
       <div>
         <p class="etiquette">Et pour votre métier</p>
-        <h2 id="t-appel">Vous voulez construire le vôtre&nbsp;?</h2>
-        <p>{t("C'est l'objet de ma formation « Créer son application métier avec l'IA ». Aucune connaissance en programmation n'est demandée.")}</p>
+        <h2 id="t-appel">Vous voulez la vôtre&nbsp;?</h2>
+        <p>{t("Deux chemins. Vous apprenez à la construire, avec ma formation « Créer son application métier avec l'IA ». Ou vous me confiez sa création, à partir de votre métier.")}</p>
       </div>
       <div class="appel-actions">
         <a class="bouton bouton-clair bouton-grand" href="{formation}">Voir la formation</a>
-        <a class="bouton bouton-fantome bouton-grand" href="{RDV}" target="_blank" rel="noopener" data-rdv>Réserver un échange de 30&nbsp;minutes</a>
+        <a class="bouton bouton-fantome bouton-grand" href="{RDV}" target="_blank" rel="noopener" data-rdv>Me confier la création de votre application</a>
       </div>
     </div>
   </section>
