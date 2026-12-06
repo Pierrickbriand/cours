@@ -833,6 +833,35 @@ METHODE = [
             "nous fixons vos limites : ce que l'outil ne fera pas ;",
             "vous repartez avec un besoin écrit, prêt pour la maquette.",
         ],
+        "suivante": ("valider-une-maquette", "Je valide une maquette"),
+    },
+    {
+        "cle": "valider-une-maquette", "etape": "Étape 2", "titre": "Je valide une maquette",
+        "intro": "Rien n'est codé avant mon accord. Je l'ai appris à mes dépens.",
+        "description": "Étape 2 de ma méthode : comment mon outil est devenu une « usine à gaz », comment je l'ai allégé, et pourquoi je valide désormais une maquette avant tout codage.",
+        "recit_titre": "Le 23 novembre 2026, je me suis perdu dans mon propre outil",
+        "recit": [
+            "Début novembre, j'avais dit ce que je voulais : un outil « comme un jouet pour un enfant ». Facile, pratique, avec de gros boutons.",
+            "Puis l'Atelier a grandi très vite. Chaque idée devenait un écran. Chaque écran gagnait un bouton. Chacun me semblait utile.",
+            "Le 23 novembre, j'ai écrit que l'outil était devenu une « usine à gaz ». Trop d'écrans, trop de boutons : je m'y perdais moi-même.",
+            "J'avais pourtant posé la règle le premier jour. Je l'avais oubliée, une demande après l'autre. L'IA exécute ce qu'on lui demande. C'est à moi de dire non.",
+            "J'ai demandé à faire le vide, en commençant par l'écran d'accueil. Et j'ai exigé de voir une maquette avant toute modification.",
+            "Six écrans ont été redessinés sur un même principe : de petites cartes d'état, qui ouvrent une seule grande carte. Une ligne et un bouton par élément.",
+            "Le soir même, j'ai fait passer l'outil en revue, écran par écran. Cinquante-deux points sont sortis de cet examen. Je les ai tous retenus.",
+        ],
+        "aveu": ("Depuis ce jour, une règle", "Aucun écran ne change sans une maquette que j'ai validée. Elle coûte peu. Elle évite de tout refaire."),
+        "retiens": [
+            ("Voir avant de construire", "Je juge un écran en le regardant, pas en lisant sa description."),
+            ("Quatre critères", "Simple, fonctionnel, pratique, intelligent. Chaque écran passe ces quatre contrôles."),
+            ("Savoir enlever", "Ajouter est facile avec l'IA. Enlever demande une décision humaine."),
+        ],
+        "ensemble_intro": "En formation, vous ne partez pas dans le code. Vous validez d'abord l'écran, puis l'IA le construit : c'est l'étape « Construire sa page ».",
+        "ensemble": [
+            "vous décrivez l'écran dont vous avez besoin ;",
+            "l'IA le dessine, vous le corrigez jusqu'à ce qu'il vous convienne ;",
+            "vous le passez au crible des quatre critères ;",
+            "l'IA construit alors la première version, à partir de votre cahier de commande.",
+        ],
         "suivante": None,
     },
 ]
@@ -856,7 +885,7 @@ def page_methode(m, numero):
         </div>
       </details>""" for a, b, L in METHODE_CIBLES)
     suite = (f'<a class="bouton bouton-fantome-clair" href="/methode/{m["suivante"][0]}">Étape suivante : {t(m["suivante"][1])}</a>' if m["suivante"]
-             else '<span class="note-suite">Les étapes 2, 3 et 4 arrivent.</span>')
+             else '<span class="note-suite">La suite de la méthode arrive.</span>')
     formation = "/formations/creer-application-metier"
     donnees = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "headline": m["titre"], "description": m["description"], "url": SITE + chemin, "inLanguage": "fr-FR",
