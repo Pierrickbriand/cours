@@ -321,3 +321,13 @@ test("signer : un jeton de cours valide ne change rien au périmètre des cours"
   assert.equal((await get("/signer/", token)).status, 200);
   assert.equal((await get("/iag-vatel/", token)).status, 403);
 });
+
+test("référencement : le cours de démonstration reste ouvert mais hors des moteurs, pas les autres pages publiques", async () => {
+  for (const p of ["/decouvrir-un-cours-interactif", "/decouvrir-un-cours-interactif/", "/decouvrir-un-cours-interactif/index.html"]) {
+    const res = await get(p);
+    assert.equal(res.headers.get("X-Robots-Tag"), "noindex, follow", p);
+  }
+  for (const p of ["/", "/simulations", "/atelier-du-formateur", "/methode/decrire-le-besoin", "/formations/ia-formateurs"]) {
+    assert.equal((await get(p)).headers.get("X-Robots-Tag"), null, p);
+  }
+});
