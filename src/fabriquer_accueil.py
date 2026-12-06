@@ -16,7 +16,7 @@ SITE = "https://pierrickbriand.fr"
 RDV = "https://calendar.app.google/65meyYWGSbjqdfsQA"
 LETTRE = "https://www.linkedin.com/newsletters/p%C3%A9dagogie-ia-et-terrain-6907701356967424000/"
 LINKEDIN = "https://www.linkedin.com/in/pierrickbriand/"
-MAJ = "2026-12-05"
+MAJ = "2026-12-06"
 NB = " "  # espace insécable
 
 
@@ -341,7 +341,7 @@ def page_accueil():
         {"@type": "WebSite", "@id": SITE + "/#site", "url": SITE + "/", "name": "Pierrick Briand", "inLanguage": "fr-FR"},
     ]}
     return tete("Formateur IA à Nantes – Pierrick Briand, ingénieur pédagogique",
-                "Formations à l'intelligence artificielle générative pour les entreprises, les écoles et les organismes de formation, en Pays de la Loire et en Bretagne. Sept formations, par la pratique.",
+                "Formateur IA à Nantes\u00a0: des formations pratiques à l'IA générative pour les entreprises, les écoles et les organismes de formation. Pays de la Loire, Bretagne.",
                 "/", donnees) + f"""<body data-accueil>
 {entete(True)}
 <main id="contenu">
@@ -1063,7 +1063,7 @@ def main():
     ecrire("atelier-du-formateur.html", page_atelier())
     for i, m in enumerate(METHODE):
         ecrire(f"methode/{m['cle']}.html", page_methode(m, i + 1))
-    pages = ["/", "/simulations", "/atelier-du-formateur", "/decouvrir-un-cours-interactif/"] + ["/methode/" + m["cle"] for m in METHODE] + [f"/formations/{f['cle']}" for f in FORMATIONS]
+    pages = ["/", "/simulations", "/atelier-du-formateur"] + ["/methode/" + m["cle"] for m in METHODE] + [f"/formations/{f['cle']}" for f in FORMATIONS]
     ecrire("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{MAJ}</lastmod></url>\n" for p in pages) + "</urlset>\n")
     ecrire("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /connexion\nDisallow: /compte\nDisallow: /signer/\n\nSitemap: {SITE}/sitemap.xml\n")

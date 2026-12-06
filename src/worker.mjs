@@ -20,6 +20,7 @@ const PUBLIC_PATHS = new Set([
 // Cours de démonstration (5 décembre 2026) : ouvert sans connexion, il n'envoie rien à l'Atelier. Un seul dossier, nommé en entier.
 // « /methode/ » (6 décembre 2026) : pages publiques de récit, aucune donnée.
 const PUBLIC_PREFIXES = ["/assets/", "/formations/", "/decouvrir-un-cours-interactif/", "/methode/"];
+const DEMO = "/decouvrir-un-cours-interactif";
 const isPublic = (path) => PUBLIC_PATHS.has(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 // Page de signature des devis (/signer/) : publique, sans jeton de cours. Liste fermée de fichiers,
 // jamais un préfixe : tout autre fichier du dossier reste refusé. Le jeton de signature (?s=) est contrôlé
@@ -176,7 +177,16 @@ export default {
     if (path === "/formations" || path === "/formations/") {
       return new Response(null, { status: 308, headers: { Location: "/#formations" } });
     }
-    if (isPublic(path)) return env.ASSETS.fetch(request);
+    if (isPublic(path)) {
+      const res = await env.ASSETS.fetch(request);
+      // Cours de démonstration : ouvert à tous, mais hors des moteurs de recherche (page d'essai, pas une page d'entrée).
+      if (path === DEMO || path.startsWith(DEMO + "/")) {
+        const headers = new Headers(res.headers);
+        headers.set("X-Robots-Tag", "noindex, follow");
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+      }
+      return res;
+    }
 
     // « /signer » sans barre finale : redirection à la main, pour garder le jeton (?s=) dans l'adresse.
     if (path === "/signer") {
