@@ -793,6 +793,150 @@ def page_atelier():
 </html>
 """
 
+# Pages « Ma méthode » (6 décembre 2026) : une page par étape de la carte « Comment je l'ai construit ».
+# Chaque page raconte ce que Pierrick a vécu, puis ce qu'il fera avec les participants. Le pourquoi et les étapes, jamais la recette détaillée.
+# Les faits et les dates viennent des journaux du projet ; aucune école ni aucun étudiant n'est nommé.
+METHODE_CIBLES = [
+    ("Vous dirigez une entreprise ou un service",
+     "Vos équipes recopient les mêmes informations d'un fichier à l'autre. Un outil sur mesure supprime ces ressaisies.",
+     ["un suivi qui colle à votre façon de travailler, pas l'inverse ;", "des données qui restent dans votre espace ;", "une équipe qui sait faire évoluer son outil."]),
+    ("Vous êtes indépendant",
+     "Vous gérez seul vos clients, vos devis et votre agenda. C'était mon cas.",
+     ["un seul endroit pour vos contacts, vos devis et vos relances ;", "moins de temps passé à l'administratif ;", "un outil qui grandit avec votre activité."]),
+    ("Vous êtes formateur",
+     "Vous n'avez peut-être besoin que d'une partie de mon outil : suivre vos cours et vos étudiants.",
+     ["la progression de chaque étudiant, séance après séance ;", "des corrections guidées par une grille ;", "un périmètre choisi : pas de fonction dont vous n'avez pas l'usage."]),
+]
+METHODE = [
+    {
+        "cle": "decrire-le-besoin", "etape": "Étape 1", "titre": "Je décris le besoin",
+        "intro": "Tout a commencé par un problème précis, pas par une envie d'application.",
+        "description": "Étape 1 de ma méthode : comment j'ai décrit mon besoin à l'IA avant de construire l'Atelier du formateur, et ce que nous ferons ensemble en formation.",
+        "recit_titre": "Le 21 octobre 2026, j'avais un problème",
+        "recit": [
+            "Je n'avais aucun projet d'application. J'avais des travaux d'étudiants qui arrivaient de partout, et aucun endroit pour suivre la progression de chacun.",
+            "J'ai décrit ce problème à l'IA en français, avec un cas réel : un cours, un groupe, un travail à rendre. Je n'ai parlé ni de code ni de technique.",
+            "L'IA m'a répondu par des questions. Où ranger les travaux ? Qui peut les voir ? Que deviennent les données en fin d'année ? J'ai tranché le jour même : les travaux vont dans mon espace, à mon seul accès, et les données s'effacent en fin d'année.",
+            "J'ai aussi dit ce que je ne voulais pas. Pas de fichier technique à manipuler. Pas d'abonnement de plus. Et surtout pas une « usine à gaz ».",
+            "Le lendemain, le besoin avait déjà grandi. L'outil de suivi des travaux a pris un nouveau nom : l'Atelier du formateur. Six semaines plus tard, il gérait aussi mon agenda, mes notes, ma prospection et mes devis.",
+        ],
+        "aveu": ("La règle que j'ai oubliée", "« Pas d'usine à gaz » : j'ai posé cette règle le premier jour. Un mois plus tard, je l'avais perdue de vue. Je le raconte à l'étape 2."),
+        "retiens": [
+            ("Un problème, pas une solution", "Je décris ce qui me fait perdre du temps. Le choix de l'outil vient après."),
+            ("Un cas réel", "Un vrai cours, un vrai groupe, une vraie échéance. L'IA comprend mieux un exemple qu'une idée générale."),
+            ("Dire ce qu'on ne veut pas", "Les limites posées au départ protègent l'outil pendant tout le projet."),
+        ],
+        "ensemble_intro": "En formation, cette étape s'appelle « Cadrer son application ». Vous la vivez sur votre propre besoin.",
+        "ensemble": [
+            "vous arrivez avec une tâche qui vous fait perdre du temps chaque semaine ;",
+            "nous l'écrivons en une page : qui l'utilise, pour quoi faire, avec quelles données ;",
+            "nous fixons vos limites : ce que l'outil ne fera pas ;",
+            "vous repartez avec un besoin écrit, prêt pour la maquette.",
+        ],
+        "suivante": None,
+    },
+]
+
+
+def page_methode(m, numero):
+    chemin = "/methode/" + m["cle"]
+    recit = "\n".join(f"      <p>{t(x)}</p>" for x in m["recit"])
+    retiens = "\n".join(f"""      <article class="carte tiers">
+        <h3>{t(a)}</h3>
+        <p>{t(b)}</p>
+      </article>""" for a, b in m["retiens"])
+    ensemble = "\n".join(f"        <li>{t(x)}</li>" for x in m["ensemble"])
+    cibles = "\n".join(f"""      <details class="rubrique">
+        <summary><span class="rubrique-titre">{t(a)}</span></summary>
+        <div class="rubrique-texte">
+          <p>{t(b)}</p>
+          <ul class="objectifs">
+{chr(10).join(f"            <li>{t(x)}</li>" for x in L)}
+          </ul>
+        </div>
+      </details>""" for a, b, L in METHODE_CIBLES)
+    suite = (f'<a class="bouton bouton-fantome-clair" href="/methode/{m["suivante"][0]}">Étape suivante : {t(m["suivante"][1])}</a>' if m["suivante"]
+             else '<span class="note-suite">Les étapes 2, 3 et 4 arrivent.</span>')
+    formation = "/formations/creer-application-metier"
+    donnees = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Article", "headline": m["titre"], "description": m["description"], "url": SITE + chemin, "inLanguage": "fr-FR",
+         "author": {"@type": "Person", "@id": SITE + "/#pierrick-briand", "name": "Pierrick Briand", "url": SITE + "/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "L'Atelier du formateur", "item": SITE + "/atelier-du-formateur"},
+            {"@type": "ListItem", "position": 2, "name": m["titre"], "item": SITE + chemin}]},
+    ]}
+    return tete(f"{m['titre']} – ma méthode, étape {numero} sur 4 | Pierrick Briand", m["description"], chemin, donnees) + f"""<body>
+{entete(False)}
+<main id="contenu">
+  <section class="hero-formation sombre">
+    <div class="conteneur">
+      <p class="fil"><a href="/atelier-du-formateur">L'Atelier du formateur</a> · Ma méthode, étape {numero} sur 4</p>
+      <h1>{t(m["titre"])}</h1>
+      <p class="hero-intro">{t(m["intro"])}</p>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-recit">
+    <p class="etiquette">Ce que j'ai vécu</p>
+    <h2 class="titre-section" id="t-recit">{t(m["recit_titre"])}</h2>
+    <div class="recit">
+{recit}
+    </div>
+    <aside class="aveu">
+      <h3>{t(m["aveu"][0])}</h3>
+      <p>{t(m["aveu"][1])}</p>
+    </aside>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-retiens">
+    <p class="etiquette">Les leçons</p>
+    <h2 class="titre-section" id="t-retiens">Ce que j'en retiens</h2>
+    <div class="rangee">
+{retiens}
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-ensemble">
+    <p class="etiquette">En formation</p>
+    <h2 class="titre-section" id="t-ensemble">Ce que nous ferons ensemble</h2>
+    <div class="recit">
+      <p>{t(m["ensemble_intro"])}</p>
+      <ul class="objectifs">
+{ensemble}
+      </ul>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-cibles">
+    <p class="etiquette">Et pour vous</p>
+    <h2 class="titre-section" id="t-cibles">Ce que vous y gagnez</h2>
+    <div class="ecrans">
+{cibles}
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-appel">
+    <div class="appel sombre">
+      <div>
+        <p class="etiquette">La suite</p>
+        <h2 id="t-appel">Vous voulez la vôtre&nbsp;?</h2>
+        <p>{t("Apprenez à la construire avec ma formation, ou confiez-moi sa création.")}</p>
+        <p>{suite}</p>
+      </div>
+      <div class="appel-actions">
+        <a class="bouton bouton-clair bouton-grand" href="{formation}">Voir la formation</a>
+        <a class="bouton bouton-fantome bouton-grand" href="{RDV}" target="_blank" rel="noopener" data-rdv>Me confier la création de votre application</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+{PIED}
+<script src="/accueil.js" defer></script>
+</body>
+</html>
+"""
+
 
 def ecrire(chemin, contenu):
     cible = os.path.join(RACINE, chemin)
@@ -807,7 +951,9 @@ def main():
     for f in FORMATIONS:
         ecrire(f"formations/{f['cle']}.html", page_formation(f))
     ecrire("atelier-du-formateur.html", page_atelier())
-    pages = ["/", "/simulations", "/atelier-du-formateur", "/decouvrir-un-cours-interactif/"] + [f"/formations/{f['cle']}" for f in FORMATIONS]
+    for i, m in enumerate(METHODE):
+        ecrire(f"methode/{m['cle']}.html", page_methode(m, i + 1))
+    pages = ["/", "/simulations", "/atelier-du-formateur", "/decouvrir-un-cours-interactif/"] + ["/methode/" + m["cle"] for m in METHODE] + [f"/formations/{f['cle']}" for f in FORMATIONS]
     ecrire("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{MAJ}</lastmod></url>\n" for p in pages) + "</urlset>\n")
     ecrire("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /connexion\nDisallow: /compte\nDisallow: /signer/\n\nSitemap: {SITE}/sitemap.xml\n")

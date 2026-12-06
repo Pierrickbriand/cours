@@ -278,6 +278,12 @@ ul{margin:0}
 .ecran{margin:0;display:flex;flex-direction:column;gap:10px}
 .ecran figcaption{font-size:.9375rem;color:var(--texte)}
 .ecran figcaption strong{font-weight:500;color:var(--encre)}
+.aveu{max-width:720px;margin-top:24px;background:#fff;border-radius:16px;padding:20px 24px;border:1px solid rgba(168,66,90,.35)}
+.aveu h3{font-size:1rem;font-weight:500;color:var(--rose)}
+.aveu p{margin-top:6px;color:var(--texte)}
+.rubrique-texte{padding:0 24px 24px;display:flex;flex-direction:column;gap:12px;color:var(--texte);max-width:720px}
+.note-suite{font-size:.875rem;color:var(--clair)}
+.bouton-fantome-clair{border:1px solid rgba(255,255,255,.6);color:#fff}
 .recit{max-width:720px;display:flex;flex-direction:column;gap:16px;font-size:1.0625rem;color:var(--texte)}
 .etape{flex:1 1 220px}
 .etape .moment{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--turquoise)}

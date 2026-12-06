@@ -18,7 +18,8 @@ const PUBLIC_PATHS = new Set([
 ]);
 // Ressources du site public (images, polices) et pages des formations : deux dossiers, jamais un cours.
 // Cours de démonstration (5 décembre 2026) : ouvert sans connexion, il n'envoie rien à l'Atelier. Un seul dossier, nommé en entier.
-const PUBLIC_PREFIXES = ["/assets/", "/formations/", "/decouvrir-un-cours-interactif/"];
+// « /methode/ » (6 décembre 2026) : pages publiques de récit, aucune donnée.
+const PUBLIC_PREFIXES = ["/assets/", "/formations/", "/decouvrir-un-cours-interactif/", "/methode/"];
 const isPublic = (path) => PUBLIC_PATHS.has(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 // Page de signature des devis (/signer/) : publique, sans jeton de cours. Liste fermée de fichiers,
 // jamais un préfixe : tout autre fichier du dossier reste refusé. Le jeton de signature (?s=) est contrôlé
