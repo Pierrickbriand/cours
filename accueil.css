@@ -284,6 +284,10 @@ ul{margin:0}
 .rubrique-texte{padding:0 24px 24px;display:flex;flex-direction:column;gap:12px;color:var(--texte);max-width:720px}
 .note-suite{font-size:.875rem;color:var(--clair)}
 .bouton-fantome-clair{border:1px solid rgba(255,255,255,.6);color:#fff}
+.gamme{display:flex;flex-direction:column;gap:8px;margin:0}
+.gamme div{background:#fff;border-radius:14px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.gamme dt{flex:0 0 72px;font-weight:500;color:var(--marine)}
+.gamme dd{flex:1 1 260px;margin:0;font-size:.9375rem}
 .recit{max-width:720px;display:flex;flex-direction:column;gap:16px;font-size:1.0625rem;color:var(--texte)}
 .etape{flex:1 1 220px}
 .etape .moment{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--turquoise)}

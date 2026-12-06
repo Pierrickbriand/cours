@@ -862,6 +862,41 @@ METHODE = [
             "vous le passez au crible des quatre critères ;",
             "l'IA construit alors la première version, à partir de votre cahier de commande.",
         ],
+        "suivante": ("coder-et-tester", "L'IA code et teste"),
+    },
+    {
+        "cle": "coder-et-tester", "etape": "Étape 3", "titre": "L'IA code et teste",
+        "intro": "Je ne lis pas le code. J'organise le travail et je choisis le bon modèle.",
+        "description": "Étape 3 de ma méthode : comment j'organise un projet construit avec l'IA, quel modèle je choisis pour quelle tâche, et comment chaque version est testée avant de m'arriver.",
+        "recit_titre": "Le 28 octobre 2026, à 21 h 04, une mise à jour s'est installée seule",
+        "recit": [
+            "Au début, je recopiais chaque fichier à la main dans mon outil. C'était long.",
+            "Ce soir-là, la première mise à jour s'est installée par un simple bouton. L'outil sauvegarde d'abord son code, puis installe la nouvelle version. Si elle ne convient pas, je reviens à la précédente.",
+            "Le code vit à un seul endroit, qui fait foi. Je n'en garde aucune copie ailleurs.",
+            "Chaque version passe des essais automatiques avant de m'arriver. Il en existe une trentaine aujourd'hui.",
+            "Mes projets ne se mélangent pas. L'un gère mon activité, un autre fabrique mes cours. Ils se parlent par une boîte aux lettres : un simple fichier, que chacun lit avant de travailler.",
+            "Chaque séance importante se termine par un journal. Il note ce qui a été livré, ce que j'ai décidé et ce qui reste ouvert. C'est ma mémoire, et celle de l'IA.",
+        ],
+        "bloc": ("Mes modèles", "Le bon modèle pour la bonne tâche",
+                 "Ma règle : plus la tâche est floue ou longue, plus je monte en gamme. Voici un exemple tiré de mon travail pour chaque modèle de Claude.",
+                 [("Haiku", "Une tâche courte et répétitive, comme raccourcir une annotation ou trier des réponses de quiz."),
+                  ("Sonnet", "Une tâche bien cadrée, comme réécrire un écran de cours selon mes règles."),
+                  ("Opus", "Le travail courant qui demande du jugement, comme bâtir un cours depuis un syllabus ou passer l'outil en revue."),
+                  ("Fable", "Le chantier technique le plus dur, comme une panne qui traverse plusieurs parties de l'outil.")],
+                 "J'utilise aussi Gemini : pour ma veille, pour préparer un syllabus et pour obtenir un avis contraire."),
+        "aveu": ("Le jour où l'installation a refusé", "Le 24 novembre, une mise à jour a échoué. J'avais atteint la limite de 200 versions fixée par Google. J'ai fait le ménage à la main. Depuis, un compteur me prévient avant la limite."),
+        "retiens": [
+            ("Un seul endroit pour le code", "Une seule source, qui fait foi. Le reste n'est que copie."),
+            ("Des essais avant chaque livraison", "Je ne sais pas lire le code. Les essais le vérifient pour moi."),
+            ("Tout écrire", "Le journal garde les décisions. Sans lui, l'IA et moi repartirions de zéro."),
+        ],
+        "ensemble_intro": "En formation, c'est l'étape « Tester et améliorer ». Vous apprenez à faire vérifier le travail de l'IA.",
+        "ensemble": [
+            "vous demandez à l'IA de tester ce qu'elle produit ;",
+            "vous lisez le résultat des essais, sans lire le code ;",
+            "vous corrigez par petites touches, une demande à la fois ;",
+            "vous notez vos décisions, pour ne jamais repartir de zéro.",
+        ],
         "suivante": None,
     },
 ]
@@ -884,6 +919,23 @@ def page_methode(m, numero):
           </ul>
         </div>
       </details>""" for a, b, L in METHODE_CIBLES)
+    bloc = ""
+    if m.get("bloc"):
+        e, ti, intro_b, items, note = m["bloc"]
+        lignes_b = "\n".join(f"""        <div><dt>{t(a)}</dt><dd>{t(b)}</dd></div>""" for a, b in items)
+        bloc = f"""
+  <section class="conteneur section" aria-labelledby="t-bloc">
+    <p class="etiquette">{t(e)}</p>
+    <h2 class="titre-section" id="t-bloc">{t(ti)}</h2>
+    <div class="recit">
+      <p>{t(intro_b)}</p>
+      <dl class="gamme">
+{lignes_b}
+      </dl>
+      <p>{t(note)}</p>
+    </div>
+  </section>
+"""
     suite = (f'<a class="bouton bouton-fantome-clair" href="/methode/{m["suivante"][0]}">Étape suivante : {t(m["suivante"][1])}</a>' if m["suivante"]
              else '<span class="note-suite">La suite de la méthode arrive.</span>')
     formation = "/formations/creer-application-metier"
@@ -917,7 +969,7 @@ def page_methode(m, numero):
     </aside>
   </section>
 
-  <section class="conteneur section" aria-labelledby="t-retiens">
+{bloc}  <section class="conteneur section" aria-labelledby="t-retiens">
     <p class="etiquette">Les leçons</p>
     <h2 class="titre-section" id="t-retiens">Ce que j'en retiens</h2>
     <div class="rangee">

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L&#x27;IA code et teste – ma méthode, étape 3 sur 4 | Pierrick Briand</title>
+<meta name="description" content="Étape 3 de ma méthode : comment j&#x27;organise un projet construit avec l&#x27;IA, quel modèle je choisis pour quelle tâche, et comment chaque version est testée avant de m&#x27;arriver.">
+<link rel="canonical" href="https://pierrickbriand.fr/methode/coder-et-tester">
+<meta name="theme-color" content="#14213B">
+<meta property="og:title" content="L&#x27;IA code et teste – ma méthode, étape 3 sur 4 | Pierrick Briand">
+<meta property="og:description" content="Étape 3 de ma méthode : comment j&#x27;organise un projet construit avec l&#x27;IA, quel modèle je choisis pour quelle tâche, et comment chaque version est testée avant de m&#x27;arriver.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pierrickbriand.fr/methode/coder-et-tester">
+<meta property="og:image" content="https://pierrickbriand.fr/assets/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Formations à l'IA générative – Pierrick Briand">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:locale" content="fr_FR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3D66'/%3E%3Ccircle cx='32' cy='26' r='12' fill='%23C9E2F7'/%3E%3Cpath d='M12 56v-8a20 20 0 0 1 40 0v8z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/accueil.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "L'IA code et teste", "description": "Étape 3 de ma méthode : comment j'organise un projet construit avec l'IA, quel modèle je choisis pour quelle tâche, et comment chaque version est testée avant de m'arriver.", "url": "https://pierrickbriand.fr/methode/coder-et-tester", "inLanguage": "fr-FR", "author": {"@type": "Person", "@id": "https://pierrickbriand.fr/#pierrick-briand", "name": "Pierrick Briand", "url": "https://pierrickbriand.fr/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "L'Atelier du formateur", "item": "https://pierrickbriand.fr/atelier-du-formateur"}, {"@type": "ListItem", "position": 2, "name": "L'IA code et teste", "item": "https://pierrickbriand.fr/methode/coder-et-tester"}]}]}</script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<header class="entete sombre">
+  <div class="conteneur entete-interieur">
+    <a class="marque" href="/" aria-label="Pierrick Briand, accueil">Pierrick Briand</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="lien-nav" href="/#formations">Formations IA</a>
+      <a class="lien-nav" href="/#preuves">Mes outils</a>
+      <a class="lien-nav" href="/#parcours">Parcours</a>
+      <a class="lien-nav" href="/simulations">Simulations</a>
+      <a class="bouton bouton-fantome" href="/connexion">S'identifier</a>
+      <a class="bouton bouton-clair" href="/#contact">Réserver un échange</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <section class="hero-formation sombre">
+    <div class="conteneur">
+      <p class="fil"><a href="/atelier-du-formateur">L'Atelier du formateur</a> · Ma méthode, étape 3 sur 4</p>
+      <h1>L'IA code et teste</h1>
+      <p class="hero-intro">Je ne lis pas le code. J'organise le travail et je choisis le bon modèle.</p>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-recit">
+    <p class="etiquette">Ce que j'ai vécu</p>
+    <h2 class="titre-section" id="t-recit">Le 28 octobre 2026, à 21&nbsp;h 04, une mise à jour s'est installée seule</h2>
+    <div class="recit">
+      <p>Au début, je recopiais chaque fichier à la main dans mon outil. C'était long.</p>
+      <p>Ce soir-là, la première mise à jour s'est installée par un simple bouton. L'outil sauvegarde d'abord son code, puis installe la nouvelle version. Si elle ne convient pas, je reviens à la précédente.</p>
+      <p>Le code vit à un seul endroit, qui fait foi. Je n'en garde aucune copie ailleurs.</p>
+      <p>Chaque version passe des essais automatiques avant de m'arriver. Il en existe une trentaine aujourd'hui.</p>
+      <p>Mes projets ne se mélangent pas. L'un gère mon activité, un autre fabrique mes cours. Ils se parlent par une boîte aux lettres&nbsp;: un simple fichier, que chacun lit avant de travailler.</p>
+      <p>Chaque séance importante se termine par un journal. Il note ce qui a été livré, ce que j'ai décidé et ce qui reste ouvert. C'est ma mémoire, et celle de l'IA.</p>
+    </div>
+    <aside class="aveu">
+      <h3>Le jour où l'installation a refusé</h3>
+      <p>Le 24 novembre, une mise à jour a échoué. J'avais atteint la limite de 200 versions fixée par Google. J'ai fait le ménage à la main. Depuis, un compteur me prévient avant la limite.</p>
+    </aside>
+  </section>
+
+
+  <section class="conteneur section" aria-labelledby="t-bloc">
+    <p class="etiquette">Mes modèles</p>
+    <h2 class="titre-section" id="t-bloc">Le bon modèle pour la bonne tâche</h2>
+    <div class="recit">
+      <p>Ma règle&nbsp;: plus la tâche est floue ou longue, plus je monte en gamme. Voici un exemple tiré de mon travail pour chaque modèle de Claude.</p>
+      <dl class="gamme">
+        <div><dt>Haiku</dt><dd>Une tâche courte et répétitive, comme raccourcir une annotation ou trier des réponses de quiz.</dd></div>
+        <div><dt>Sonnet</dt><dd>Une tâche bien cadrée, comme réécrire un écran de cours selon mes règles.</dd></div>
+        <div><dt>Opus</dt><dd>Le travail courant qui demande du jugement, comme bâtir un cours depuis un syllabus ou passer l'outil en revue.</dd></div>
+        <div><dt>Fable</dt><dd>Le chantier technique le plus dur, comme une panne qui traverse plusieurs parties de l'outil.</dd></div>
+      </dl>
+      <p>J'utilise aussi Gemini&nbsp;: pour ma veille, pour préparer un syllabus et pour obtenir un avis contraire.</p>
+    </div>
+  </section>
+  <section class="conteneur section" aria-labelledby="t-retiens">
+    <p class="etiquette">Les leçons</p>
+    <h2 class="titre-section" id="t-retiens">Ce que j'en retiens</h2>
+    <div class="rangee">
+      <article class="carte tiers">
+        <h3>Un seul endroit pour le code</h3>
+        <p>Une seule source, qui fait foi. Le reste n'est que copie.</p>
+      </article>
+      <article class="carte tiers">
+        <h3>Des essais avant chaque livraison</h3>
+        <p>Je ne sais pas lire le code. Les essais le vérifient pour moi.</p>
+      </article>
+      <article class="carte tiers">
+        <h3>Tout écrire</h3>
+        <p>Le journal garde les décisions. Sans lui, l'IA et moi repartirions de zéro.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-ensemble">
+    <p class="etiquette">En formation</p>
+    <h2 class="titre-section" id="t-ensemble">Ce que nous ferons ensemble</h2>
+    <div class="recit">
+      <p>En formation, c'est l'étape «&nbsp;Tester et améliorer&nbsp;». Vous apprenez à faire vérifier le travail de l'IA.</p>
+      <ul class="objectifs">
+        <li>vous demandez à l'IA de tester ce qu'elle produit&nbsp;;</li>
+        <li>vous lisez le résultat des essais, sans lire le code&nbsp;;</li>
+        <li>vous corrigez par petites touches, une demande à la fois&nbsp;;</li>
+        <li>vous notez vos décisions, pour ne jamais repartir de zéro.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-cibles">
+    <p class="etiquette">Et pour vous</p>
+    <h2 class="titre-section" id="t-cibles">Ce que vous y gagnez</h2>
+    <div class="ecrans">
+      <details class="rubrique">
+        <summary><span class="rubrique-titre">Vous dirigez une entreprise ou un service</span></summary>
+        <div class="rubrique-texte">
+          <p>Vos équipes recopient les mêmes informations d'un fichier à l'autre. Un outil sur mesure supprime ces ressaisies.</p>
+          <ul class="objectifs">
+            <li>un suivi qui colle à votre façon de travailler, pas l'inverse&nbsp;;</li>
+            <li>des données qui restent dans votre espace&nbsp;;</li>
+            <li>une équipe qui sait faire évoluer son outil.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="rubrique">
+        <summary><span class="rubrique-titre">Vous êtes indépendant</span></summary>
+        <div class="rubrique-texte">
+          <p>Vous gérez seul vos clients, vos devis et votre agenda. C'était mon cas.</p>
+          <ul class="objectifs">
+            <li>un seul endroit pour vos contacts, vos devis et vos relances&nbsp;;</li>
+            <li>moins de temps passé à l'administratif&nbsp;;</li>
+            <li>un outil qui grandit avec votre activité.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="rubrique">
+        <summary><span class="rubrique-titre">Vous êtes formateur</span></summary>
+        <div class="rubrique-texte">
+          <p>Vous n'avez peut-être besoin que d'une partie de mon outil&nbsp;: suivre vos cours et vos étudiants.</p>
+          <ul class="objectifs">
+            <li>la progression de chaque étudiant, séance après séance&nbsp;;</li>
+            <li>des corrections guidées par une grille&nbsp;;</li>
+            <li>un périmètre choisi&nbsp;: pas de fonction dont vous n'avez pas l'usage.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-appel">
+    <div class="appel sombre">
+      <div>
+        <p class="etiquette">La suite</p>
+        <h2 id="t-appel">Vous voulez la vôtre&nbsp;?</h2>
+        <p>Apprenez à la construire avec ma formation, ou confiez-moi sa création.</p>
+        <p><span class="note-suite">La suite de la méthode arrive.</span></p>
+      </div>
+      <div class="appel-actions">
+        <a class="bouton bouton-clair bouton-grand" href="/formations/creer-application-metier">Voir la formation</a>
+        <a class="bouton bouton-fantome bouton-grand" href="https://calendar.app.google/65meyYWGSbjqdfsQA" target="_blank" rel="noopener" data-rdv>Me confier la création de votre application</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied sombre">
+  <div class="conteneur pied-interieur">
+    <span>© 2026 Pierrick Briand. Tous droits réservés.<br>Déclaration d'activité n°&nbsp;52&nbsp;44&nbsp;08717&nbsp;44. Cet enregistrement ne vaut pas agrément de l'État.</span>
+    <span>Exonération de TVA, article 261-4-4°&nbsp;a du CGI · <a href="/mentions">Mentions légales</a> · <a href="/mentions#donnees">Vos données</a></span>
+  </div>
+</footer>
+
+<script src="/accueil.js" defer></script>
+</body>
+</html>
