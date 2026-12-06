@@ -693,7 +693,8 @@ def page_atelier():
         <p class="moment">{t(m)}</p>
         <h3>{t(a)}</h3>
         <p>{t(b)}</p>
-      </article>""" for m, a, b in ATELIER_ETAPES)
+        <a class="lien-carte" href="/methode/{cle}" aria-label="Lire le récit : {t(a)}">Lire le récit</a>
+      </article>""" for (m, a, b), cle in zip(ATELIER_ETAPES, [x["cle"] for x in METHODE]))
     def ecran(fichier, titre, texte, alt):
         return f"""          <figure class="ecran">
             <a href="/assets/atelier/{fichier}.webp" target="_blank" rel="noopener"><img src="/assets/atelier/{fichier}.webp" alt="{t(alt)}" width="1440" height="900" loading="lazy"></a>
@@ -897,6 +898,34 @@ METHODE = [
             "vous corrigez par petites touches, une demande à la fois ;",
             "vous notez vos décisions, pour ne jamais repartir de zéro.",
         ],
+        "suivante": ("installer-et-essayer", "J'installe et j'essaie"),
+    },
+    {
+        "cle": "installer-et-essayer", "etape": "Étape 4", "titre": "J'installe et j'essaie",
+        "intro": "Un outil n'est fini que lorsqu'il a servi. Mon essai a le dernier mot.",
+        "description": "Étape 4 de ma méthode : le jour où des étudiants ont perdu leur travail, ce que j'en ai tiré, et comment j'essaie désormais chaque version comme un utilisateur.",
+        "recit_titre": "Le 4 novembre 2026, des étudiants ont perdu leur travail",
+        "recit": [
+            "Ce jour-là, un groupe d'étudiants a changé de navigateur. Son travail a disparu : il n'était gardé que sur l'appareil.",
+            "Je ne l'avais pas prévu. Dans mes essais, personne ne changeait d'appareil.",
+            "J'ai décidé le jour même. Le travail de chaque étudiant est désormais sauvegardé automatiquement. Et chaque cours dit en une ligne où vont ses données.",
+            "J'en ai tiré une habitude : essayer comme un utilisateur, pas comme l'auteur. J'ai aujourd'hui un compte d'essai, qui voit mes cours comme un étudiant.",
+            "J'ai aussi un cours « bac à sable ». J'y essaie mes idées sans déranger les cours en route.",
+            "Le 5 décembre, une démonstration annoncée prête ne s'ouvrait pas en ligne. C'est mon essai qui l'a montré, pas les contrôles automatiques. Nous avons changé de principe le soir même.",
+        ],
+        "aveu": ("Ce que les essais automatiques ne voient pas", "Ils vérifient que le code fait ce qui est prévu. Ils ignorent ce qu'un vrai utilisateur fera. Ce contrôle-là reste le mien."),
+        "retiens": [
+            ("Essayer comme un utilisateur", "Un autre appareil, un autre navigateur, une autre personne. C'est là que l'outil casse."),
+            ("Un bac à sable", "Un endroit pour essayer sans risque, avec des données d'essai."),
+            ("Signaler tout de suite", "Je décris ce que je vois, avec une capture. L'IA corrige, je réessaie."),
+        ],
+        "ensemble_intro": "En formation, ce sont les deux dernières étapes : « Brancher ses données » et « Présenter ».",
+        "ensemble": [
+            "vous branchez votre outil sur un tableur, avec des données d'essai d'abord ;",
+            "vous l'essayez comme le ferait un de vos collègues ;",
+            "vous notez ce qui casse et vous le faites corriger ;",
+            "vous présentez votre outil au groupe, avec ses limites et ses prochaines étapes.",
+        ],
         "suivante": None,
     },
 ]
@@ -937,7 +966,7 @@ def page_methode(m, numero):
   </section>
 """
     suite = (f'<a class="bouton bouton-fantome-clair" href="/methode/{m["suivante"][0]}">Étape suivante : {t(m["suivante"][1])}</a>' if m["suivante"]
-             else '<span class="note-suite">La suite de la méthode arrive.</span>')
+             else '<a class="bouton bouton-fantome-clair" href="/atelier-du-formateur">Retour à l\'Atelier du formateur</a>')
     formation = "/formations/creer-application-metier"
     donnees = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "headline": m["titre"], "description": m["description"], "url": SITE + chemin, "inLanguage": "fr-FR",
