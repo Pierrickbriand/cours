@@ -341,7 +341,7 @@ def page_accueil():
         {"@type": "WebSite", "@id": SITE + "/#site", "url": SITE + "/", "name": "Pierrick Briand", "inLanguage": "fr-FR"},
     ]}
     return tete("Formateur IA à Nantes – Pierrick Briand, ingénieur pédagogique",
-                "Formateur IA à Nantes\u00a0: sept formations pratiques à l'IA générative pour les entreprises, les écoles et les organismes de formation. Pays de la Loire, Bretagne.",
+                "Formateur IA à Nantes\u00a0: des formations pratiques à l'IA générative pour les entreprises, les écoles et les organismes de formation. Pays de la Loire, Bretagne.",
                 "/", donnees) + f"""<body data-accueil>
 {entete(True)}
 <main id="contenu">
