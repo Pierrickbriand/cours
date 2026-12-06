@@ -693,7 +693,8 @@ def page_atelier():
         <p class="moment">{t(m)}</p>
         <h3>{t(a)}</h3>
         <p>{t(b)}</p>
-      </article>""" for m, a, b in ATELIER_ETAPES)
+        <a class="lien-carte" href="/methode/{cle}" aria-label="Lire le récit : {t(a)}">Lire le récit</a>
+      </article>""" for (m, a, b), cle in zip(ATELIER_ETAPES, [x["cle"] for x in METHODE]))
     def ecran(fichier, titre, texte, alt):
         return f"""          <figure class="ecran">
             <a href="/assets/atelier/{fichier}.webp" target="_blank" rel="noopener"><img src="/assets/atelier/{fichier}.webp" alt="{t(alt)}" width="1440" height="900" loading="lazy"></a>
@@ -793,6 +794,259 @@ def page_atelier():
 </html>
 """
 
+# Pages « Ma méthode » (6 décembre 2026) : une page par étape de la carte « Comment je l'ai construit ».
+# Chaque page raconte ce que Pierrick a vécu, puis ce qu'il fera avec les participants. Le pourquoi et les étapes, jamais la recette détaillée.
+# Les faits et les dates viennent des journaux du projet ; aucune école ni aucun étudiant n'est nommé.
+METHODE_CIBLES = [
+    ("Vous dirigez une entreprise ou un service",
+     "Vos équipes recopient les mêmes informations d'un fichier à l'autre. Un outil sur mesure supprime ces ressaisies.",
+     ["un suivi qui colle à votre façon de travailler, pas l'inverse ;", "des données qui restent dans votre espace ;", "une équipe qui sait faire évoluer son outil."]),
+    ("Vous êtes indépendant",
+     "Vous gérez seul vos clients, vos devis et votre agenda. C'était mon cas.",
+     ["un seul endroit pour vos contacts, vos devis et vos relances ;", "moins de temps passé à l'administratif ;", "un outil qui grandit avec votre activité."]),
+    ("Vous êtes formateur",
+     "Vous n'avez peut-être besoin que d'une partie de mon outil : suivre vos cours et vos étudiants.",
+     ["la progression de chaque étudiant, séance après séance ;", "des corrections guidées par une grille ;", "un périmètre choisi : pas de fonction dont vous n'avez pas l'usage."]),
+]
+METHODE = [
+    {
+        "cle": "decrire-le-besoin", "etape": "Étape 1", "titre": "Je décris le besoin",
+        "intro": "Tout a commencé par un problème précis, pas par une envie d'application.",
+        "description": "Étape 1 de ma méthode : comment j'ai décrit mon besoin à l'IA avant de construire l'Atelier du formateur, et ce que nous ferons ensemble en formation.",
+        "recit_titre": "Le 21 octobre 2026, j'avais un problème",
+        "recit": [
+            "Je n'avais aucun projet d'application. J'avais des travaux d'étudiants qui arrivaient de partout, et aucun endroit pour suivre la progression de chacun.",
+            "J'ai décrit ce problème à l'IA en français, avec un cas réel : un cours, un groupe, un travail à rendre. Je n'ai parlé ni de code ni de technique.",
+            "L'IA m'a répondu par des questions. Où ranger les travaux ? Qui peut les voir ? Que deviennent les données en fin d'année ? J'ai tranché le jour même : les travaux vont dans mon espace, à mon seul accès, et les données s'effacent en fin d'année.",
+            "J'ai aussi dit ce que je ne voulais pas. Pas de fichier technique à manipuler. Pas d'abonnement de plus. Et surtout pas une « usine à gaz ».",
+            "Le lendemain, le besoin avait déjà grandi. L'outil de suivi des travaux a pris un nouveau nom : l'Atelier du formateur. Six semaines plus tard, il gérait aussi mon agenda, mes notes, ma prospection et mes devis.",
+        ],
+        "aveu": ("La règle que j'ai oubliée", "« Pas d'usine à gaz » : j'ai posé cette règle le premier jour. Un mois plus tard, je l'avais perdue de vue. Je le raconte à l'étape 2."),
+        "retiens": [
+            ("Un problème, pas une solution", "Je décris ce qui me fait perdre du temps. Le choix de l'outil vient après."),
+            ("Un cas réel", "Un vrai cours, un vrai groupe, une vraie échéance. L'IA comprend mieux un exemple qu'une idée générale."),
+            ("Dire ce qu'on ne veut pas", "Les limites posées au départ protègent l'outil pendant tout le projet."),
+        ],
+        "ensemble_intro": "En formation, cette étape s'appelle « Cadrer son application ». Vous la vivez sur votre propre besoin.",
+        "ensemble": [
+            "vous arrivez avec une tâche qui vous fait perdre du temps chaque semaine ;",
+            "nous l'écrivons en une page : qui l'utilise, pour quoi faire, avec quelles données ;",
+            "nous fixons vos limites : ce que l'outil ne fera pas ;",
+            "vous repartez avec un besoin écrit, prêt pour la maquette.",
+        ],
+        "suivante": ("valider-une-maquette", "Je valide une maquette"),
+    },
+    {
+        "cle": "valider-une-maquette", "etape": "Étape 2", "titre": "Je valide une maquette",
+        "intro": "Rien n'est codé avant mon accord. Je l'ai appris à mes dépens.",
+        "description": "Étape 2 de ma méthode : comment mon outil est devenu une « usine à gaz », comment je l'ai allégé, et pourquoi je valide désormais une maquette avant tout codage.",
+        "recit_titre": "Le 23 novembre 2026, je me suis perdu dans mon propre outil",
+        "recit": [
+            "Début novembre, j'avais dit ce que je voulais : un outil « comme un jouet pour un enfant ». Facile, pratique, avec de gros boutons.",
+            "Puis l'Atelier a grandi très vite. Chaque idée devenait un écran. Chaque écran gagnait un bouton. Chacun me semblait utile.",
+            "Le 23 novembre, j'ai écrit que l'outil était devenu une « usine à gaz ». Trop d'écrans, trop de boutons : je m'y perdais moi-même.",
+            "J'avais pourtant posé la règle le premier jour. Je l'avais oubliée, une demande après l'autre. L'IA exécute ce qu'on lui demande. C'est à moi de dire non.",
+            "J'ai demandé à faire le vide, en commençant par l'écran d'accueil. Et j'ai exigé de voir une maquette avant toute modification.",
+            "Six écrans ont été redessinés sur un même principe : de petites cartes d'état, qui ouvrent une seule grande carte. Une ligne et un bouton par élément.",
+            "Le soir même, j'ai fait passer l'outil en revue, écran par écran. Cinquante-deux points sont sortis de cet examen. Je les ai tous retenus.",
+        ],
+        "aveu": ("Depuis ce jour, une règle", "Aucun écran ne change sans une maquette que j'ai validée. Elle coûte peu. Elle évite de tout refaire."),
+        "retiens": [
+            ("Voir avant de construire", "Je juge un écran en le regardant, pas en lisant sa description."),
+            ("Quatre critères", "Simple, fonctionnel, pratique, intelligent. Chaque écran passe ces quatre contrôles."),
+            ("Savoir enlever", "Ajouter est facile avec l'IA. Enlever demande une décision humaine."),
+        ],
+        "ensemble_intro": "En formation, vous ne partez pas dans le code. Vous validez d'abord l'écran, puis l'IA le construit : c'est l'étape « Construire sa page ».",
+        "ensemble": [
+            "vous décrivez l'écran dont vous avez besoin ;",
+            "l'IA le dessine, vous le corrigez jusqu'à ce qu'il vous convienne ;",
+            "vous le passez au crible des quatre critères ;",
+            "l'IA construit alors la première version, à partir de votre cahier de commande.",
+        ],
+        "suivante": ("coder-et-tester", "L'IA code et teste"),
+    },
+    {
+        "cle": "coder-et-tester", "etape": "Étape 3", "titre": "L'IA code et teste",
+        "intro": "Je ne lis pas le code. J'organise le travail et je choisis le bon modèle.",
+        "description": "Étape 3 de ma méthode : comment j'organise un projet construit avec l'IA, quel modèle je choisis pour quelle tâche, et comment chaque version est testée avant de m'arriver.",
+        "recit_titre": "Le 28 octobre 2026, à 21 h 04, une mise à jour s'est installée seule",
+        "recit": [
+            "Au début, je recopiais chaque fichier à la main dans mon outil. C'était long.",
+            "Ce soir-là, la première mise à jour s'est installée par un simple bouton. L'outil sauvegarde d'abord son code, puis installe la nouvelle version. Si elle ne convient pas, je reviens à la précédente.",
+            "Le code vit à un seul endroit, qui fait foi. Je n'en garde aucune copie ailleurs.",
+            "Chaque version passe des essais automatiques avant de m'arriver. Il en existe une trentaine aujourd'hui.",
+            "Mes projets ne se mélangent pas. L'un gère mon activité, un autre fabrique mes cours. Ils se parlent par une boîte aux lettres : un simple fichier, que chacun lit avant de travailler.",
+            "Chaque séance importante se termine par un journal. Il note ce qui a été livré, ce que j'ai décidé et ce qui reste ouvert. C'est ma mémoire, et celle de l'IA.",
+        ],
+        "bloc": ("Mes modèles", "Le bon modèle pour la bonne tâche",
+                 "Ma règle : plus la tâche est floue ou longue, plus je monte en gamme. Voici un exemple tiré de mon travail pour chaque modèle de Claude.",
+                 [("Haiku", "Une tâche courte et répétitive, comme raccourcir une annotation ou trier des réponses de quiz."),
+                  ("Sonnet", "Une tâche bien cadrée, comme réécrire un écran de cours selon mes règles."),
+                  ("Opus", "Le travail courant qui demande du jugement, comme bâtir un cours depuis un syllabus ou passer l'outil en revue."),
+                  ("Fable", "Le chantier technique le plus dur, comme une panne qui traverse plusieurs parties de l'outil.")],
+                 "J'utilise aussi Gemini : pour ma veille, pour préparer un syllabus et pour obtenir un avis contraire."),
+        "aveu": ("Le jour où l'installation a refusé", "Le 24 novembre, une mise à jour a échoué. J'avais atteint la limite de 200 versions fixée par Google. J'ai fait le ménage à la main. Depuis, un compteur me prévient avant la limite."),
+        "retiens": [
+            ("Un seul endroit pour le code", "Une seule source, qui fait foi. Le reste n'est que copie."),
+            ("Des essais avant chaque livraison", "Je ne sais pas lire le code. Les essais le vérifient pour moi."),
+            ("Tout écrire", "Le journal garde les décisions. Sans lui, l'IA et moi repartirions de zéro."),
+        ],
+        "ensemble_intro": "En formation, c'est l'étape « Tester et améliorer ». Vous apprenez à faire vérifier le travail de l'IA.",
+        "ensemble": [
+            "vous demandez à l'IA de tester ce qu'elle produit ;",
+            "vous lisez le résultat des essais, sans lire le code ;",
+            "vous corrigez par petites touches, une demande à la fois ;",
+            "vous notez vos décisions, pour ne jamais repartir de zéro.",
+        ],
+        "suivante": ("installer-et-essayer", "J'installe et j'essaie"),
+    },
+    {
+        "cle": "installer-et-essayer", "etape": "Étape 4", "titre": "J'installe et j'essaie",
+        "intro": "Un outil n'est fini que lorsqu'il a servi. Mon essai a le dernier mot.",
+        "description": "Étape 4 de ma méthode : le jour où des étudiants ont perdu leur travail, ce que j'en ai tiré, et comment j'essaie désormais chaque version comme un utilisateur.",
+        "recit_titre": "Le 4 novembre 2026, des étudiants ont perdu leur travail",
+        "recit": [
+            "Ce jour-là, un groupe d'étudiants a changé de navigateur. Son travail a disparu : il n'était gardé que sur l'appareil.",
+            "Je ne l'avais pas prévu. Dans mes essais, personne ne changeait d'appareil.",
+            "J'ai décidé le jour même. Le travail de chaque étudiant est désormais sauvegardé automatiquement. Et chaque cours dit en une ligne où vont ses données.",
+            "J'en ai tiré une habitude : essayer comme un utilisateur, pas comme l'auteur. J'ai aujourd'hui un compte d'essai, qui voit mes cours comme un étudiant.",
+            "J'ai aussi un cours « bac à sable ». J'y essaie mes idées sans déranger les cours en route.",
+            "Le 5 décembre, une démonstration annoncée prête ne s'ouvrait pas en ligne. C'est mon essai qui l'a montré, pas les contrôles automatiques. Nous avons changé de principe le soir même.",
+        ],
+        "aveu": ("Ce que les essais automatiques ne voient pas", "Ils vérifient que le code fait ce qui est prévu. Ils ignorent ce qu'un vrai utilisateur fera. Ce contrôle-là reste le mien."),
+        "retiens": [
+            ("Essayer comme un utilisateur", "Un autre appareil, un autre navigateur, une autre personne. C'est là que l'outil casse."),
+            ("Un bac à sable", "Un endroit pour essayer sans risque, avec des données d'essai."),
+            ("Signaler tout de suite", "Je décris ce que je vois, avec une capture. L'IA corrige, je réessaie."),
+        ],
+        "ensemble_intro": "En formation, ce sont les deux dernières étapes : « Brancher ses données » et « Présenter ».",
+        "ensemble": [
+            "vous branchez votre outil sur un tableur, avec des données d'essai d'abord ;",
+            "vous l'essayez comme le ferait un de vos collègues ;",
+            "vous notez ce qui casse et vous le faites corriger ;",
+            "vous présentez votre outil au groupe, avec ses limites et ses prochaines étapes.",
+        ],
+        "suivante": None,
+    },
+]
+
+
+def page_methode(m, numero):
+    chemin = "/methode/" + m["cle"]
+    recit = "\n".join(f"      <p>{t(x)}</p>" for x in m["recit"])
+    retiens = "\n".join(f"""      <article class="carte tiers">
+        <h3>{t(a)}</h3>
+        <p>{t(b)}</p>
+      </article>""" for a, b in m["retiens"])
+    ensemble = "\n".join(f"        <li>{t(x)}</li>" for x in m["ensemble"])
+    cibles = "\n".join(f"""      <details class="rubrique">
+        <summary><span class="rubrique-titre">{t(a)}</span></summary>
+        <div class="rubrique-texte">
+          <p>{t(b)}</p>
+          <ul class="objectifs">
+{chr(10).join(f"            <li>{t(x)}</li>" for x in L)}
+          </ul>
+        </div>
+      </details>""" for a, b, L in METHODE_CIBLES)
+    bloc = ""
+    if m.get("bloc"):
+        e, ti, intro_b, items, note = m["bloc"]
+        lignes_b = "\n".join(f"""        <div><dt>{t(a)}</dt><dd>{t(b)}</dd></div>""" for a, b in items)
+        bloc = f"""
+  <section class="conteneur section" aria-labelledby="t-bloc">
+    <p class="etiquette">{t(e)}</p>
+    <h2 class="titre-section" id="t-bloc">{t(ti)}</h2>
+    <div class="recit">
+      <p>{t(intro_b)}</p>
+      <dl class="gamme">
+{lignes_b}
+      </dl>
+      <p>{t(note)}</p>
+    </div>
+  </section>
+"""
+    suite = (f'<a class="bouton bouton-fantome-clair" href="/methode/{m["suivante"][0]}">Étape suivante : {t(m["suivante"][1])}</a>' if m["suivante"]
+             else '<a class="bouton bouton-fantome-clair" href="/atelier-du-formateur">Retour à l\'Atelier du formateur</a>')
+    formation = "/formations/creer-application-metier"
+    donnees = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Article", "headline": m["titre"], "description": m["description"], "url": SITE + chemin, "inLanguage": "fr-FR",
+         "author": {"@type": "Person", "@id": SITE + "/#pierrick-briand", "name": "Pierrick Briand", "url": SITE + "/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "L'Atelier du formateur", "item": SITE + "/atelier-du-formateur"},
+            {"@type": "ListItem", "position": 2, "name": m["titre"], "item": SITE + chemin}]},
+    ]}
+    return tete(f"{m['titre']} – ma méthode, étape {numero} sur 4 | Pierrick Briand", m["description"], chemin, donnees) + f"""<body>
+{entete(False)}
+<main id="contenu">
+  <section class="hero-formation sombre">
+    <div class="conteneur">
+      <p class="fil"><a href="/atelier-du-formateur">L'Atelier du formateur</a> · Ma méthode, étape {numero} sur 4</p>
+      <h1>{t(m["titre"])}</h1>
+      <p class="hero-intro">{t(m["intro"])}</p>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-recit">
+    <p class="etiquette">Ce que j'ai vécu</p>
+    <h2 class="titre-section" id="t-recit">{t(m["recit_titre"])}</h2>
+    <div class="recit">
+{recit}
+    </div>
+    <aside class="aveu">
+      <h3>{t(m["aveu"][0])}</h3>
+      <p>{t(m["aveu"][1])}</p>
+    </aside>
+  </section>
+
+{bloc}  <section class="conteneur section" aria-labelledby="t-retiens">
+    <p class="etiquette">Les leçons</p>
+    <h2 class="titre-section" id="t-retiens">Ce que j'en retiens</h2>
+    <div class="rangee">
+{retiens}
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-ensemble">
+    <p class="etiquette">En formation</p>
+    <h2 class="titre-section" id="t-ensemble">Ce que nous ferons ensemble</h2>
+    <div class="recit">
+      <p>{t(m["ensemble_intro"])}</p>
+      <ul class="objectifs">
+{ensemble}
+      </ul>
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-cibles">
+    <p class="etiquette">Et pour vous</p>
+    <h2 class="titre-section" id="t-cibles">Ce que vous y gagnez</h2>
+    <div class="ecrans">
+{cibles}
+    </div>
+  </section>
+
+  <section class="conteneur section" aria-labelledby="t-appel">
+    <div class="appel sombre">
+      <div>
+        <p class="etiquette">La suite</p>
+        <h2 id="t-appel">Vous voulez la vôtre&nbsp;?</h2>
+        <p>{t("Apprenez à la construire avec ma formation, ou confiez-moi sa création.")}</p>
+        <p>{suite}</p>
+      </div>
+      <div class="appel-actions">
+        <a class="bouton bouton-clair bouton-grand" href="{formation}">Voir la formation</a>
+        <a class="bouton bouton-fantome bouton-grand" href="{RDV}" target="_blank" rel="noopener" data-rdv>Me confier la création de votre application</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+{PIED}
+<script src="/accueil.js" defer></script>
+</body>
+</html>
+"""
+
 
 def ecrire(chemin, contenu):
     cible = os.path.join(RACINE, chemin)
@@ -807,7 +1061,9 @@ def main():
     for f in FORMATIONS:
         ecrire(f"formations/{f['cle']}.html", page_formation(f))
     ecrire("atelier-du-formateur.html", page_atelier())
-    pages = ["/", "/simulations", "/atelier-du-formateur", "/decouvrir-un-cours-interactif/"] + [f"/formations/{f['cle']}" for f in FORMATIONS]
+    for i, m in enumerate(METHODE):
+        ecrire(f"methode/{m['cle']}.html", page_methode(m, i + 1))
+    pages = ["/", "/simulations", "/atelier-du-formateur", "/decouvrir-un-cours-interactif/"] + ["/methode/" + m["cle"] for m in METHODE] + [f"/formations/{f['cle']}" for f in FORMATIONS]
     ecrire("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + "".join(f"  <url><loc>{SITE}{p}</loc><lastmod>{MAJ}</lastmod></url>\n" for p in pages) + "</urlset>\n")
     ecrire("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /connexion\nDisallow: /compte\nDisallow: /signer/\n\nSitemap: {SITE}/sitemap.xml\n")
