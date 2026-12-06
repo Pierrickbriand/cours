@@ -280,6 +280,10 @@ PIED = f"""<footer class="pied sombre">
 """
 
 
+# Preuve de propriété demandée par Bing Webmaster Tools (6 décembre 2026) : accueil seulement.
+BING = '<meta name="msvalidate.01" content="6AD6CED30D2794359431FBF83917B643">\n'
+
+
 def tete(titre, description, chemin, donnees):
     return f"""<!doctype html>
 <html lang="fr">
@@ -289,7 +293,7 @@ def tete(titre, description, chemin, donnees):
 <title>{html.escape(titre)}</title>
 <meta name="description" content="{html.escape(description)}">
 <link rel="canonical" href="{SITE}{chemin}">
-<meta name="theme-color" content="#14213B">
+{BING if chemin == "/" else ""}<meta name="theme-color" content="#14213B">
 <meta property="og:title" content="{html.escape(titre)}">
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:type" content="website">
