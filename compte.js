@@ -204,7 +204,11 @@ var st0=lire(CLE_COMPTE), p0=reprendre();
 try{var ca=sessionStorage.getItem('classe-attente');if(ca&&!q){$('classe').value=ca;}sessionStorage.removeItem('classe-attente');}catch(e){}
 // Arrivée depuis la page « Connexion » : l'adresse y a été saisie, le code part tout de suite (même si une ancienne session traîne sur l'appareil).
 var venu='', autoEnvoi=false; try{venu=String(sessionStorage.getItem('compte-email')||'').toLowerCase();autoEnvoi=!!sessionStorage.getItem('compte-auto');sessionStorage.removeItem('compte-email');sessionStorage.removeItem('compte-auto');}catch(e){}
-if(autoEnvoi&&MAIL.test(venu)){voir('e-adresse');$('email').value=venu;$('ok-adresse').click();}
+// Lien de l'e-mail du code : « /compte#e=ADRESSE&c=CODE ». Le code est prérempli, rien n'est validé tout seul (une messagerie qui ouvre les liens à l'avance ne doit pas consommer le code). Le # n'est jamais envoyé au serveur ; il est effacé de la barre d'adresse tout de suite.
+var lienE='', lienC=''; try{var hq=new URLSearchParams(String(location.hash||'').replace(/^#/,''));lienE=String(hq.get('e')||'').trim().toLowerCase();lienC=String(hq.get('c')||'').replace(/\s/g,'');if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+var depuisMail=MAIL.test(lienE)&&/^\d{6}$/.test(lienC);
+if(depuisMail){adresse=lienE;$('email').value=lienE;voir('e-code');$('code').value=lienC;msg('Le code est déjà saisi pour '+adresse+'. Cliquez sur « Valider ».',false);try{$('ok-code').focus();}catch(e){}demarrerRenvoi();}
+else if(autoEnvoi&&MAIL.test(venu)){voir('e-adresse');$('email').value=venu;$('ok-adresse').click();}
 else if(st0&&st0.preuve&&Date.now()-(st0.t||0)<25*60*1000) montrerCompte();
 else if(p0){ecrire(CLE_COURS,propres(p0.cours));ecrire(CLE_COMPTE,{preuve:'',prenom:p0.prenom,nom:p0.nom,t:0});adresse=p0.e||'';montrerCompte();} // 8 h : le compte reste affiché ; un nouveau code n'est demandé que pour ajouter un cours
 else voir('e-adresse');
