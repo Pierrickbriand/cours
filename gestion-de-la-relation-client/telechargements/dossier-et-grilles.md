@@ -33,12 +33,11 @@ Fichier de contexte du cours « Gestion de la relation client », CNAM Saint-Naz
 
 ## La grille de l’oral (sur 20)
 
-- Structure et clarté de la recommandation : 4.
-- Preuves chiffrées et sources : 5.
-- Cohérence avec le positionnement : 4.
-- Réponses aux questions du jury : 4.
-- Temps, supports et répartition de la parole : 3.
+- Clarté et structure de la présentation : 5.
+- Force de conviction : 5.
+- Réponses aux questions du jury : 6.
+- Posture, temps tenu et parole partagée : 4.
 
 ## Ce qui compte dans la note
 
-Tout le travail fait dans l’application : activités, quiz d’étape (QUIZ1 à QUIZ4), dossier et soutenance.
+Le dossier compte pour 70 % et la soutenance pour 30 %. Les quiz d’étape ne comptent pas dans la note.
