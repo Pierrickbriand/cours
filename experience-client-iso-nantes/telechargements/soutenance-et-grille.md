@@ -1,4 +1,4 @@
-# La soutenance et sa grille
+# Le dossier, la soutenance et leurs grilles
 
 Fichier de contexte du cours « Expérience client », ISO Nantes, TP REM, 2026-2027. À joindre au projet Claude du groupe.
 
@@ -8,12 +8,22 @@ Mardi 15 décembre 2026, l’après-midi. Chaque groupe présente son plan d’a
 
 Contenu attendu : le diagnostic, le parcours amélioré et les indicateurs de suivi choisis.
 
-## La grille, note de groupe sur 20
+## La grille de la soutenance, note de groupe sur 20, 40 % de la note
 
-- Diagnostic et cartographie, 6 points : persona pertinent, points de contact complets, irritants justement repérés.
-- Qualité des solutions proposées, 7 points : réalisme en magasin, créativité, cohérence entre les canaux, effet sur l’expérience.
-- Pilotage et indicateurs, 4 points : choix justifié des indicateurs (NPS, CSAT, CES) et suivi concret.
-- Posture et soutenance orale, 3 points : clarté du support, argumentation, gestion du temps, réponses aux questions.
+La soutenance note l’oral seulement. Le fond est noté dans le dossier.
+
+- Clarté de la présentation, 6 points : plan annoncé et suivi, support lisible, dix minutes tenues.
+- Force de conviction, 6 points : le groupe parle du client, hiérarchise ses messages et donne envie d’agir.
+- Réponses aux questions, 5 points : réponses précises, appuyées sur un fait, sans esquive.
+- Posture et parole partagée, 3 points : regard, voix, vocabulaire professionnel, parole répartie entre les membres.
+
+## Le dossier, note de groupe sur 20, 60 % de la note
+
+Le dossier est constitué dans la page du cours, au fil des activités.
+
+- Diagnostic et cartographie, 7 points : persona pertinent, points de contact complets, irritants prouvés.
+- Qualité des solutions proposées, 8 points : réalisme en magasin, créativité, cohérence entre les canaux, rituel d’accueil applicable.
+- Pilotage et indicateurs, 5 points : indicateur justifié, feuille de route avec responsables, échéances et cibles chiffrées.
 
 ## Le plan conseillé des 10 minutes
 
