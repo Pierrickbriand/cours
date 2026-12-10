@@ -40,4 +40,6 @@ Fichier de contexte du cours « Gestion de la relation client », CNAM Saint-Naz
 
 ## Ce qui compte dans la note
 
-Le dossier compte pour 70 % et la soutenance pour 30 %. Les quiz d’étape ne comptent pas dans la note.
+Le dossier compte pour 70 % et la soutenance pour 30 % de la note de contrôle continu. Les quiz d’étape ne comptent pas dans la note.
+
+L’examen final est un devoir sur table individuel, organisé par le CNAM en fin d’année, en dehors des séances. Le CNAM donne sa date et la part du contrôle continu dans la note de l’unité.
