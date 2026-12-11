@@ -14,6 +14,7 @@ const PUBLIC_PATHS = new Set([
   // Page « L'Atelier du formateur » (5 décembre 2026) : récit public, aucune donnée.
   "/atelier-du-formateur", "/atelier-du-formateur.html",
   "/decouvrir-un-cours-interactif", "/hyperform", "/total-ment-forme",
+  "/realisations-etudiantes", "/realisations-etudiantes.html",
   "/robots.txt", "/sitemap.xml", "/presentation-pierrick-briand.pdf",
 ]);
 // Ressources du site public (images, polices) et pages des formations : deux dossiers, jamais un cours.
