@@ -273,6 +273,26 @@
     });
   }
 
+  /* ---------------- Demande de programme, de tarif ou de date : fenêtre ---------------- */
+  var fenetreDemande = $('#fenetre-demande');
+  function ouvrirDemande() {
+    if (!fenetreDemande.open) fenetreDemande.showModal();
+    var p = $('#c-prenom'); if (p && !p.value) p.focus();
+  }
+  if (fenetreDemande && window.HTMLDialogElement) {
+    fenetreDemande.addEventListener('click', function (ev) { if (ev.target === fenetreDemande) fenetreDemande.close(); });
+    var fermer = fenetreDemande.querySelector('[data-ferme]');
+    if (fermer) fermer.addEventListener('click', function () { fenetreDemande.close(); });
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest ? ev.target.closest('a[data-demande], a[href="#contact"], a[href="/#contact"]') : null;
+      if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return;
+      ev.preventDefault();
+      ouvrirDemande();
+    });
+    // Une page de formation renvoie ici avec ?formation=… ou #contact : la fenêtre s'ouvre, la liste est réglée plus bas.
+    if (location.hash === '#contact' || new URLSearchParams(location.search).has('formation')) ouvrirDemande();
+  }
+
   /* ---------------- Prochains jours libres ---------------- */
   function dateEnClair(iso) {
     var p = iso.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12));

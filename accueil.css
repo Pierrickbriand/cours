@@ -317,3 +317,15 @@ ul{margin:0}
   .defile li[aria-hidden]{display:none}
   .bouton{transition:none}
 }
+
+/* ---------- Demande de programme, de tarif ou de date : même fenêtre que la réservation ---------- */
+.contact-seul .contact-texte{flex:1 1 100%;max-width:680px}
+.contact-boutons{display:flex;flex-wrap:wrap;gap:12px;align-self:stretch}
+.reservation .formulaire{flex:1;min-width:0;background:none;border:0;border-radius:0;padding:20px 28px;gap:12px;overflow:auto;color:var(--texte)}
+.reservation .formulaire .etiquette{color:var(--rose);margin-bottom:0}
+.reservation .champ input,.reservation .champ select,.reservation .champ textarea{border:1px solid rgba(31,61,102,.3);padding:10px 14px}
+.reservation .formulaire .mention{color:var(--texte)}
+.reservation .formulaire .mention a{color:var(--marine)}
+.reservation .formulaire .erreur{color:#A32036}
+.reservation .formulaire .bouton{align-self:flex-start}
+@media (max-width:760px){.reservation .formulaire{flex:none;padding:16px;overflow:visible}}

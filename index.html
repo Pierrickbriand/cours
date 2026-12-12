@@ -290,58 +290,82 @@
   </section>
 
   <section class="conteneur section" id="contact" aria-labelledby="t-contact">
-    <div class="contact sombre">
+    <div class="contact contact-seul sombre">
       <div class="contact-texte">
         <p class="etiquette">Parlons de votre besoin</p>
         <h2 id="t-contact">Demandez un programme, un tarif ou une date</h2>
         <p>Je vous réponds sous 48&nbsp;heures ouvrées, avec une proposition adaptée.</p>
-        <a class="bouton bouton-clair bouton-grand" href="https://calendar.app.google/65meyYWGSbjqdfsQA" target="_blank" rel="noopener" data-rdv>Réserver un échange de 30&nbsp;minutes</a>
-        <a class="bouton bouton-fantome bouton-grand" href="/presentation-pierrick-briand.pdf" download>Télécharger ma présentation (PDF)</a>
+        <div class="contact-boutons">
+          <a class="bouton bouton-clair bouton-grand" href="https://calendar.app.google/65meyYWGSbjqdfsQA" target="_blank" rel="noopener" data-rdv>Réserver un échange de 30&nbsp;minutes</a>
+          <a class="bouton bouton-clair bouton-grand" href="mailto:formation@Pierrickbriand.fr" data-demande>Demander un programme ou un tarif</a>
+          <a class="bouton bouton-fantome bouton-grand" href="/presentation-pierrick-briand.pdf" download>Télécharger ma présentation (PDF)</a>
+        </div>
       </div>
-      <form class="formulaire" id="demande" novalidate>
-        <p class="etiquette">Qui êtes-vous&nbsp;?</p>
-        <div class="champs">
-          <div class="champ"><label for="c-prenom">Prénom</label><input id="c-prenom" type="text" autocomplete="given-name" maxlength="40" required></div>
-          <div class="champ"><label for="c-nom">Nom</label><input id="c-nom" type="text" autocomplete="family-name" maxlength="60" required></div>
-          <div class="champ"><label for="c-fonction">Fonction</label><input id="c-fonction" type="text" autocomplete="organization-title" maxlength="80"></div>
-          <div class="champ"><label for="c-org">Organisme</label><input id="c-org" type="text" autocomplete="organization" maxlength="100" required></div>
-          <div class="champ"><label for="c-ville">Ville</label><input id="c-ville" type="text" autocomplete="address-level2" maxlength="60"></div>
-          <div class="champ"><label for="c-mail">Adresse e-mail</label><input id="c-mail" type="email" autocomplete="email" maxlength="120" required></div>
-          <div class="champ"><label for="c-tel">Téléphone (facultatif)</label><input id="c-tel" type="tel" autocomplete="tel" maxlength="30"></div>
-        </div>
-        <p class="etiquette">Quel est votre besoin&nbsp;?</p>
-        <div class="champs">
-          <div class="champ"><label for="c-besoin">Formation souhaitée</label>
-            <select id="c-besoin">
-              <option data-cle="ia-formateurs">L'IA au service de la mission de formateur</option>
-              <option data-cle="decouvrir-ia-generative">Découvrir l'IA générative</option>
-              <option data-cle="ia-fonctions-entreprise">L'IA dans les fonctions de l'entreprise</option>
-              <option data-cle="strategie-gouvernance-ia">Stratégie et gouvernance de l'IA</option>
-              <option data-cle="ia-metiers-vente">L'IA dans les métiers de la vente</option>
-              <option data-cle="ia-strategie-marketing">Intégrer l'IA dans sa stratégie marketing</option>
-              <option data-cle="creer-application-metier">Créer son application métier avec l'IA</option>
-              <option data-cle="intervenant">Un intervenant pour mes étudiants</option>
-              <option data-cle="simulation">Une simulation de gestion</option>
-              <option data-cle="autre">Autre demande</option>
-            </select></div>
-          <div class="champ"><label for="c-public">Public et nombre de participants</label><input id="c-public" type="text" maxlength="160"></div>
-          <div class="champ"><label for="c-lieu">Lieu de la formation</label>
-            <select id="c-lieu"><option>Dans nos locaux</option><option>À distance</option><option>À définir</option></select></div>
-          <div class="champ"><label for="c-periode">Période souhaitée</label><input id="c-periode" type="text" maxlength="80"></div>
-        </div>
-        <div class="champ"><label for="c-msg">Précisions (facultatif)</label><textarea id="c-msg" rows="3" maxlength="600"></textarea></div>
-        <div class="piege" aria-hidden="true"><label for="c-site">Ne remplissez pas ce champ</label><input id="c-site" type="text" tabindex="-1" autocomplete="off"></div>
-        <fieldset class="canal">
-          <legend>Je préfère être recontacté</legend>
-          <label><input type="radio" name="c-canal" value="e-mail" checked> par e-mail</label>
-          <label><input type="radio" name="c-canal" value="téléphone"> par téléphone</label>
-        </fieldset>
-        <p class="erreur" id="demande-erreur" role="alert"></p>
-        <button class="bouton bouton-clair bouton-grand" id="demande-envoyer" type="submit">Envoyer ma demande</button>
-        <p class="mention">En envoyant, vous acceptez d'être recontacté au sujet de votre demande. Vous recevez aussitôt un e-mail de confirmation qui explique la suite. Vos données sont conservées 12&nbsp;mois au plus et effacées sur simple demande. <a href="/mentions#donnees">Vos données</a>.</p>
-      </form>
     </div>
   </section>
+  <dialog class="reservation" id="fenetre-demande" aria-labelledby="demande-titre">
+    <div class="rdv-tete">
+      <div>
+        <p class="rdv-surtitre">Pierrick Briand · ingénieur pédagogique</p>
+        <h2 id="demande-titre">Demander un programme, un tarif ou une date</h2>
+      </div>
+      <button type="button" class="bouton bouton-fantome" data-ferme>Fermer</button>
+    </div>
+    <div class="rdv-corps">
+      <div class="rdv-cote">
+        <img src="/assets/portrait-2026.webp" alt="Portrait de Pierrick Briand" width="96" height="96">
+        <h3>Parlons de votre besoin</h3>
+        <p>Dites-moi votre public, votre objectif et la période souhaitée.</p>
+        <ul>
+          <li>une proposition sous 48&nbsp;heures ouvrées&nbsp;;</li>
+          <li>un programme et un tarif adaptés à votre public&nbsp;;</li>
+          <li>données conservées 12&nbsp;mois au plus.</li>
+        </ul>
+      </div>
+    <form class="formulaire" id="demande" novalidate>
+      <p class="etiquette">Qui êtes-vous&nbsp;?</p>
+      <div class="champs">
+        <div class="champ"><label for="c-prenom">Prénom</label><input id="c-prenom" type="text" autocomplete="given-name" maxlength="40" required></div>
+        <div class="champ"><label for="c-nom">Nom</label><input id="c-nom" type="text" autocomplete="family-name" maxlength="60" required></div>
+        <div class="champ"><label for="c-fonction">Fonction</label><input id="c-fonction" type="text" autocomplete="organization-title" maxlength="80"></div>
+        <div class="champ"><label for="c-org">Organisme</label><input id="c-org" type="text" autocomplete="organization" maxlength="100" required></div>
+        <div class="champ"><label for="c-ville">Ville</label><input id="c-ville" type="text" autocomplete="address-level2" maxlength="60"></div>
+        <div class="champ"><label for="c-mail">Adresse e-mail</label><input id="c-mail" type="email" autocomplete="email" maxlength="120" required></div>
+        <div class="champ"><label for="c-tel">Téléphone (facultatif)</label><input id="c-tel" type="tel" autocomplete="tel" maxlength="30"></div>
+      </div>
+      <p class="etiquette">Quel est votre besoin&nbsp;?</p>
+      <div class="champs">
+        <div class="champ"><label for="c-besoin">Formation souhaitée</label>
+          <select id="c-besoin">
+            <option data-cle="ia-formateurs">L'IA au service de la mission de formateur</option>
+            <option data-cle="decouvrir-ia-generative">Découvrir l'IA générative</option>
+            <option data-cle="ia-fonctions-entreprise">L'IA dans les fonctions de l'entreprise</option>
+            <option data-cle="strategie-gouvernance-ia">Stratégie et gouvernance de l'IA</option>
+            <option data-cle="ia-metiers-vente">L'IA dans les métiers de la vente</option>
+            <option data-cle="ia-strategie-marketing">Intégrer l'IA dans sa stratégie marketing</option>
+            <option data-cle="creer-application-metier">Créer son application métier avec l'IA</option>
+            <option data-cle="intervenant">Un intervenant pour mes étudiants</option>
+            <option data-cle="simulation">Une simulation de gestion</option>
+            <option data-cle="autre">Autre demande</option>
+          </select></div>
+        <div class="champ"><label for="c-public">Public et nombre de participants</label><input id="c-public" type="text" maxlength="160"></div>
+        <div class="champ"><label for="c-lieu">Lieu de la formation</label>
+          <select id="c-lieu"><option>Dans nos locaux</option><option>À distance</option><option>À définir</option></select></div>
+        <div class="champ"><label for="c-periode">Période souhaitée</label><input id="c-periode" type="text" maxlength="80"></div>
+      </div>
+      <div class="champ"><label for="c-msg">Précisions (facultatif)</label><textarea id="c-msg" rows="3" maxlength="600"></textarea></div>
+      <div class="piege" aria-hidden="true"><label for="c-site">Ne remplissez pas ce champ</label><input id="c-site" type="text" tabindex="-1" autocomplete="off"></div>
+      <fieldset class="canal">
+        <legend>Je préfère être recontacté</legend>
+        <label><input type="radio" name="c-canal" value="e-mail" checked> par e-mail</label>
+        <label><input type="radio" name="c-canal" value="téléphone"> par téléphone</label>
+      </fieldset>
+      <p class="erreur" id="demande-erreur" role="alert"></p>
+      <button class="bouton bouton-marine" id="demande-envoyer" type="submit">Envoyer ma demande</button>
+      <p class="mention">En envoyant, vous acceptez d'être recontacté au sujet de votre demande. Vous recevez aussitôt un e-mail de confirmation qui explique la suite. Vos données sont conservées 12&nbsp;mois au plus et effacées sur simple demande. <a href="/mentions#donnees">Vos données</a>.</p>
+    </form>
+    </div>
+  </dialog>
 </main>
 
 <footer class="pied sombre">
