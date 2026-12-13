@@ -9,7 +9,7 @@
      l'adresse du service : le formulaire enverra alors les données en
      JSON (méthode POST).
      ------------------------------------------------------------------ */
-  const CONFIG = { email: 'contact@Pierrickbriand.fr', rdv: 'https://calendar.app.google/65meyYWGSbjqdfsQA', endpoint: 'https://script.google.com/macros/s/AKfycbwvyFm2CsUrDzXGqqItVq8fx3NA-278M4jG9HVcFYgRQ1jg354T2alXY7QHUWAz2VDk/exec' };
+  const CONFIG = { email: 'contact@pierrickbriand.fr', rdv: 'https://calendar.app.google/65meyYWGSbjqdfsQA', endpoint: 'https://script.google.com/macros/s/AKfycbwvyFm2CsUrDzXGqqItVq8fx3NA-278M4jG9HVcFYgRQ1jg354T2alXY7QHUWAz2VDk/exec' };
 
   const NB = ' ';
   const EURO = NB + '€';
