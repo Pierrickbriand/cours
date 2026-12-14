@@ -35,7 +35,8 @@ body{font-family:var(--font);background:var(--navy);color:var(--ink);font-size:1
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--turq)}
-::selection{background:var(--turq);color:#08121f}
+/* sélection du texte : couleurs propres à chaque habillage (--sel, --sel-ink), contraste AA vérifié ; repli sur l'accent */
+::selection{background:var(--sel,var(--turq));color:var(--sel-ink,#08121f)}
 :focus-visible{outline:2px solid var(--turq);outline-offset:3px;border-radius:8px}
 
 /* ---------- fond animé ---------- */
@@ -514,7 +515,7 @@ html[data-calm] .flip-in{transition:none}
 /* ================= APPARENCES SOBRES ================= */
 html[data-skin=editorial]{
   --navy:#F4F0E8;--navy2:#FFFDF9;--ink:#1F2A3C;--ink2:#465163;--ink3:#7A8291;
-  --turq:#2D7A71;--turq2:#2D7A71;--pink:#A85A67;--pink2:#A85A67;--blue:#2D7A71;
+  --turq:#2D7A71;--turq2:#2D7A71;--pink:#A85A67;--pink2:#A85A67;--blue:#2D7A71;--sel:#2D7A71;--sel-ink:#FFFFFF;
   --glass:rgba(255,255,255,.7);--glass2:#FFFFFF;--line:rgba(31,42,60,.11);
   --card:#FFFDF9;--field:rgba(31,42,60,.035);--acc-ink:#FFFFFF;--soft:rgba(45,122,113,.09);--soft2:rgba(168,90,103,.08);
   --shadow:0 1px 2px rgba(31,42,60,.06),0 12px 32px -18px rgba(31,42,60,.25);
@@ -618,7 +619,7 @@ html[data-skin] .phead h3 small{font-family:var(--font)}
 /* ================= BLANC PUR (style Google) ================= */
 html[data-skin=blanc]{
   --navy:#F8FAFD;--navy2:#FFFFFF;--ink:#1F1F1F;--ink2:#444746;--ink3:#5F6368;
-  --turq:#0B57D0;--turq2:#0B57D0;--pink:#B3261E;--pink2:#B3261E;--blue:#0B57D0;
+  --turq:#0B57D0;--turq2:#0B57D0;--pink:#B3261E;--pink2:#B3261E;--blue:#0B57D0;--sel:#A8C7FA;--sel-ink:#041E49;
   --glass:#FFFFFF;--glass2:#F1F4F8;--line:#DDE3EA;
   --card:#FFFFFF;--field:#F8FAFD;--acc-ink:#FFFFFF;--soft:#D3E3FD;--soft2:#FCE8E6;--soft-ink:#041E49;
   --shadow:0 1px 2px rgba(60,64,67,.08);--r:16px;
@@ -987,6 +988,9 @@ body.present .cfoot{display:none}
 .ring.big span{font-size:18px;font-weight:500}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}
 .tile{display:flex;flex-direction:column;background:#FFFFFF;border:1px solid var(--line);border-radius:20px;padding:20px 22px;min-width:0}
+.unopened{margin-top:16px}
+.unopened .uh{font-size:14px;font-weight:600;margin:14px 0 2px;color:var(--ink)}
+.ringnote{margin-top:6px}
 .tile .tt3{display:flex;align-items:center;gap:8px;font-weight:500;font-size:17px;line-height:1.35;color:var(--ink);margin-bottom:4px}
 .tile .tt3.late{color:#B3261E}
 .tile .tt3.ok{color:#146C2E}
@@ -1387,6 +1391,11 @@ html[data-skin=blanc] .cover h1.long{font-size:clamp(28px,3.6vw,50px);line-heigh
 .etp-cop{margin:6px 0 4px;padding:10px 14px;border-radius:10px;background:var(--bg2,#F1F3F4);color:var(--ink);font-size:15px}
 .etp-cop[data-st=ok]{background:#E6F4EA}
 .etp-cop[data-st=due],.etp-cop[data-st=off]{background:#FEF7E0}
+.envoi{margin-top:14px}
+.env-st{margin:6px 0 8px;padding:10px 14px;border-radius:10px;background:var(--bg2,#F1F3F4);color:var(--ink);font-size:15px}
+.env-st[data-st=ok]{background:#E6F4EA}
+.env-st[data-st=due]{background:#FEF7E0}
+.env-st[data-st=ok],.env-st[data-st=due]{color:#202124}
 /* liens sortants : retour au site (meta.retour) et suites en fin de carte ("liens") */
 .retour{display:block;font-size:13px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .side .retour{margin:0 16px 10px;padding:6px 0}
@@ -1406,7 +1415,7 @@ html[data-skin=blanc][data-dark]{
   --turq:#A8C7FA;--turq2:#A8C7FA;--pink:#F2B8B5;--pink2:#F2B8B5;--blue:#A8C7FA;
   --glass:#1E1F20;--glass2:#282A2C;--line:#3C4043;
   --card:#1E1F20;--field:#282A2C;--acc-ink:#062E6F;--soft:#004A77;--soft2:#5C2B29;--soft-ink:#D3E3FD;
-  --shadow:none;color-scheme:dark}
+  --sel:#004A77;--sel-ink:#E3E3E3;--shadow:none;color-scheme:dark}
 html[data-skin=blanc][data-dark] .side{background:var(--navy);border-right:0}
 html[data-skin=blanc][data-dark] .main{background:var(--navy)}
 html[data-skin=blanc][data-dark] .me{background:#1E1F20}
@@ -1562,6 +1571,7 @@ html[data-dark] .hprog small{color:var(--ink3)}
 html[data-dark] .hr{border-left:1px solid var(--line)}
 html[data-dark] .hr small{color:var(--ink3)}
 html[data-dark] .tile{background:#1E1F20;border:1px solid var(--line);border-radius:20px}
+html[data-dark] .unopened .uh{color:var(--ink)}
 html[data-dark] .tile .tt3{color:var(--ink)}
 html[data-dark] .tile .tt3.late{color:#F2B8B5}
 html[data-dark] .tile .tt3.ok{color:#6DD58C}
@@ -1772,6 +1782,10 @@ html[data-dark] .ocasp.v-ok{background:#0F5223;border-left-color:#6DD58C}
 html[data-dark] .etp-cop{border-radius:10px;background:var(--bg2,#282A2C);color:var(--ink)}
 html[data-dark] .etp-cop[data-st=ok]{background:#1E3A2A}
 html[data-dark] .etp-cop[data-st=due],html[data-dark] .etp-cop[data-st=off]{background:#3A3322}
+html[data-dark] .env-st{border-radius:10px;background:var(--bg2,#282A2C);color:var(--ink)}
+html[data-dark] .env-st[data-st=ok]{background:#1E3A2A}
+html[data-dark] .env-st[data-st=due]{background:#3A3322}
+html[data-dark] .env-st[data-st=ok],html[data-dark] .env-st[data-st=due]{color:#202124}
 html[data-dark] .retour{color:var(--ink)}
 html[data-dark] .suite{border-top:1px solid var(--line)}
 html[data-skin=blanc][data-dark] .sch-pyramide li:not(:nth-child(1)) small,html[data-skin=blanc][data-dark] .sch-entonnoir li:not(:last-child) small,html[data-skin=blanc][data-dark] .sq:not(.sq1) small,html[data-skin=blanc][data-dark] .fil li.fait small{color:var(--ink2)}
@@ -1878,7 +1892,7 @@ html[data-skin=blanc][data-dark] .mnav button.on .mc,html[data-skin=blanc][data-
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="print"></div>
-<script id="data" type="application/json">{"meta": {"titre": "Découvrir un cours interactif", "etiquette": "Démonstration", "niveau": "Visiteurs du site", "ecole": "Démonstration", "enseignant": "Pierrick Briand", "resume": "un extrait de cours à essayer en dix minutes : comment un modèle de langage écrit, et comment lui écrire une première consigne précise", "adresse": "https://pierrickbriand.fr/decouvrir-un-cours-interactif/", "fiche": {"classe": "Visiteurs du site", "annee": "2026-2027", "duree": "10 min", "objectifs": ["expliquer comment un modèle de langage produit un texte", "écrire une consigne en cinq blocs", "dire ce qu’il faut vérifier dans une réponse avant de la publier"], "travail": "groupe", "agenda": "", "livrables": [{"code": "CONSIGNE", "intitule": "Votre première consigne", "echeance": "", "travail": "groupe", "coefficient": 1, "grille": [{"critere": "Les cinq blocs", "points": 8, "description": "rôle, contexte, tâche, contraintes et format figurent dans la consigne"}, {"critere": "Contexte fidèle au cas", "points": 4, "description": "la marque, le produit et la cible sont ceux du cas, sans ajout inventé"}, {"critere": "Contraintes vérifiables", "points": 4, "description": "longueur, ton ou mots interdits : on peut contrôler la réponse"}, {"critere": "Vérification prévue", "points": 4, "description": "ce qui sera vérifié avant de publier est nommé, promesses comprises"}]}]}, "cle": "demo-decouvrir-cours", "fichier": "decouvrir-un-cours-inter-demonstrat-2026", "onglet": "Démonstration", "logo": "DU", "marque": "Démonstration", "marque_sous": "Cours interactif · extrait", "groupe_max": 2, "groupe_act": "1.1", "export_act": "1.3", "empreintes": true, "demo": true, "retour": {"url": "https://pierrickbriand.fr/", "libelle": "Retour à pierrickbriand.fr"}}, "seances": [{"id": "O", "titre": "Ouverture", "sous": "Découvrir un cours interactif", "notions": [{"titre": "Bienvenue", "cards": [{"k": "cover", "t": "Bienvenue", "html": "<h1 class=\"long\">Découvrir un cours interactif<\/h1>\n<p class=\"sub\">Vous testez un extrait de cours, tel qu’un apprenant le vit : deux écrans de cours, une question ouverte, un quiz et un livrable. Comptez dix minutes.<\/p>\n<p class=\"sub\">Aucune connexion, aucun envoi : vos réponses restent dans ce navigateur et s’effacent le lendemain. Rien n’est transmis au formateur.<\/p>\n<p class=\"cred\">Démonstration · Pierrick Briand<\/p>", "uid": "O-0-0"}]}]}, {"id": "1", "titre": "Séance 1", "sous": "Comprendre un modèle et écrire une première consigne", "ch": "Extrait", "notions": [{"titre": "Le cours", "cards": [{"k": "html", "t": "Comment un modèle de langage écrit", "html": "<span class=\"kick\">Le cours · 1 min 30<\/span>\n<p class=\"lead\">Un modèle de langage, comme Claude, ChatGPT ou Gemini, ne cherche pas une réponse dans une encyclopédie. Il écrit un mot, puis le suivant.<\/p>\n<div class=\"sch-etapes\"><p class=\"sacc\">Comment répond un modèle de langage<\/p><ol><li><span class=\"sn\">1<\/span><b>Il a lu<\/b><small>des milliards de textes pendant son entraînement<\/small><\/li><li><span class=\"sn\">2<\/span><b>Vous écrivez<\/b><small>une consigne, avec votre contexte<\/small><\/li><li><span class=\"sn\">3<\/span><b>Il prédit<\/b><small>le mot le plus probable, puis le suivant<\/small><\/li><li><span class=\"sn\">4<\/span><b>Il répond<\/b><small>un texte fluide, qui a l’air sûr de lui<\/small><\/li><li><span class=\"sn\">5<\/span><b>Vous vérifiez<\/b><small>les faits, le ton, les droits<\/small><\/li><\/ol><\/div><p>Le modèle ne « sait » pas qu’un fait est vrai : il calcule ce qui sonne juste. Il peut donc inventer un chiffre ou une citation, avec assurance. On appelle cela une <b>hallucination<\/b>.<\/p>\n<div class=\"cdef\"><b>À retenir.<\/b> L’IA propose un premier jet. Vous décidez, vous vérifiez, et vous répondez de ce qui est publié.<\/div>", "uid": "1-0-0"}, {"k": "html", "t": "Les cinq blocs d’une consigne", "html": "<span class=\"kick\">Le cours · 1 min<\/span>\n<p class=\"lead\">Une consigne précise donne une réponse précise. Elle suit toujours le même plan, en cinq blocs.<\/p>\n<div class=\"sch-etapes\"><p class=\"sacc\">Les cinq blocs d’une consigne<\/p><ol><li><span class=\"sn\">1<\/span><b>Rôle<\/b><small>qui l’IA doit jouer<\/small><\/li><li><span class=\"sn\">2<\/span><b>Contexte<\/b><small>la marque, la cible, la situation<\/small><\/li><li><span class=\"sn\">3<\/span><b>Tâche<\/b><small>ce qu’elle doit produire<\/small><\/li><li><span class=\"sn\">4<\/span><b>Contraintes<\/b><small>ton, mots interdits, longueur<\/small><\/li><li><span class=\"sn\">5<\/span><b>Format<\/b><small>la forme attendue<\/small><\/li><\/ol><\/div><div class=\"cdef\"><b>Le cas, fictif.<\/b> L’Atelier de l’Estuaire fabrique à Lorient des sacs en toile de voile récupérée. Sa série limitée « Marée Haute » compte 800 pièces, dont le cabas Grand Largue. Cible : des actifs urbains de 25 à 40 ans, attentifs à la fabrication. Ce qui est prouvé : voiles récupérées, fabrication en Bretagne, garantie de 5 ans. Ce qui ne l’est pas : « écoresponsable ».<\/div>\n<p>Rien ne marche du premier coup : on essaie, on repère ce qui cloche, puis on corrige la consigne.<\/p>", "uid": "1-0-1"}]}, {"titre": "Les activités", "cards": [{"k": "ex", "t": "1.1 · Votre point de départ", "h2": "Que confieriez-vous à une IA ?", "act": "1.1", "min": 2, "pts": 5, "uid": "1-1-0", "html": "<p class=\"lead\">Une question ouverte, sans bonne ni mauvaise réponse. Dans un vrai cours, le formateur lit ces réponses et y répond. Ici, elles ne quittent pas votre navigateur.<\/p><p>Pensez à une tâche de votre travail. Dites ce que vous confieriez à une IA, puis ce que vous vérifieriez vous-même.<\/p>", "prompts": [], "deliv": "une tâche que vous confieriez à une IA et ce que vous vérifieriez.", "fields": [{"k": "dm_tache", "t": "area", "l": "La tâche que vous confieriez à une IA", "ph": "Ex. préparer le premier jet d’un compte rendu de réunion.", "rows": 2, "o": [], "min": 30, "mw": 0, "req": true}, {"k": "dm_verif0", "t": "area", "l": "Ce que vous vérifieriez vous-même", "ph": "Ex. les noms, les dates, les décisions prises.", "rows": 2, "o": [], "min": 20, "mw": 0, "req": true}]}, {"k": "quiz", "t": "1.2 · Quiz · comment répond un modèle", "h2": "Quatre questions pour vérifier", "act": "1.2", "min": 2, "pts": 5, "uid": "1-1-1", "items": [["Pour écrire une réponse, un modèle de langage…", ["cherche la bonne réponse dans une encyclopédie", "prédit le mot le plus probable, puis le suivant", "recopie un texte écrit par un humain", "comprend le sens comme un humain"], "e:2e5676a326768f2a", "Il calcule ce qui sonne juste, mot après mot. Il ne « sait » pas."], ["Une IA vous donne un chiffre de vente précis, sans source. Que faites-vous ?", ["Je le garde : il a l’air précis", "Je l’arrondis", "Je le vérifie à la source, sinon je le retire", "Je demande à l’IA si elle est sûre, et je le garde"], "e:9103c8b3bcd33ca6", "Un chiffre précis peut être inventé : c’est une hallucination."], ["Dans une consigne, les contraintes servent à…", ["fixer le ton, la longueur et les mots interdits", "choisir le modèle", "donner le nom de la marque", "payer moins cher"], "e:1076dfa1f4f5b7b9", "Elles cadrent la réponse : ton, longueur, mots."], ["Que manque-t-il à « Écris un post sur nos sacs » ?", ["Rien : la demande est claire", "Seulement le format", "Seulement le rôle", "Presque tout : rôle, contexte, contraintes et format"], "e:af1fd9d77bdf607c", "Seule la tâche est là. Sans contexte ni contraintes, la réponse sera générique."]], "html": ""}, {"k": "ex", "t": "1.3 · Votre première consigne", "h2": "Écrire une consigne en cinq blocs", "act": "1.3", "min": 3, "pts": 10, "uid": "1-1-2", "html": "<p class=\"lead\">Le livrable de cet extrait. Vous demandez à une IA trois titres pour la page du cabas Grand Largue, de L’Atelier de l’Estuaire.<\/p><p>Étape 1 · Écrivez votre consigne avec les cinq blocs : rôle, contexte, tâche, contraintes, format.<\/p><p>Étape 2 · Notez ce que vous vérifierez dans la réponse avant de la publier.<\/p><p>Étape 3 · Cliquez sur « Calculer » : la page compte les blocs présents dans votre texte. Elle contrôle une présence, pas une qualité. Dans un vrai cours, le formateur note le livrable avec la grille.<\/p><details class=\"srcs\"><summary>La grille d’évaluation du livrable, sur 20 points<\/summary><ol><li><b>Les cinq blocs<\/b>, 8 points<small> · rôle, contexte, tâche, contraintes et format figurent dans la consigne<\/small><\/li><li><b>Contexte fidèle au cas<\/b>, 4 points<small> · la marque, le produit et la cible sont ceux du cas, sans ajout inventé<\/small><\/li><li><b>Contraintes vérifiables<\/b>, 4 points<small> · longueur, ton ou mots interdits : on peut contrôler la réponse<\/small><\/li><li><b>Vérification prévue<\/b>, 4 points<small> · ce qui sera vérifié avant de publier est nommé, promesses comprises<\/small><\/li><\/ol><\/details>", "prompts": [], "deliv": "votre consigne en cinq blocs et ce que vous vérifierez dans la réponse.", "fields": [{"k": "dm_consigne", "t": "area", "l": "Votre consigne", "ph": "Ex. Tu es concepteur-rédacteur. L’Atelier de l’Estuaire fabrique à Lorient…", "rows": 5, "o": [], "min": 120, "mw": 0, "req": true}, {"k": "dm_verif", "t": "area", "l": "Ce que vous vérifierez dans la réponse", "ph": "Ex. aucune promesse sans preuve, la longueur des titres…", "rows": 2, "o": [], "min": 30, "mw": 0, "req": true}], "calc": {"store": "r_consigne", "bouton": "Calculer", "out": [{"k": "blocs", "l": "Blocs présents dans votre texte", "f": "mentions('dm_consigne','tu es|vous êtes|agis comme|agissez comme|en tant que|ton rôle|votre rôle') + mentions('dm_consigne','estuaire|lorient|voile|cabas|marée haute|grand largue') + mentions('dm_consigne','écris|écrivez|rédige|rédigez|propose|proposez|donne|donnez|trouve|trouvez') + mentions('dm_consigne','sobre|chaleureux|ton simple|ton direct|style|jamais|pas de |sans |interdit|au plus|maximum|évite') + mentions('dm_consigne','titres|liste|tableau|mots|lignes|phrases|paragraphe|puces')", "unit": "sur 5", "dec": 0, "jauge": {"min": 0, "max": 5}, "seuils": [[2, "peu de blocs", "bad"], [4, "presque tous", "mid"], [5, "les cinq", "ok"]], "aide": "La page cherche des mots repères de chaque bloc. Elle contrôle une présence, pas la qualité de la consigne."}, {"k": "manque", "l": "Retour sur vos blocs", "cas": [{"si": "mentions('dm_consigne','tu es|vous êtes|agis comme|agissez comme|en tant que|ton rôle|votre rôle') == 0", "v": "mid", "txt": "Le rôle : dites à l’IA qui elle doit jouer, par exemple « Tu es concepteur-rédacteur »."}, {"si": "mentions('dm_consigne','estuaire|lorient|voile|cabas|marée haute|grand largue') == 0", "v": "mid", "txt": "Le contexte : nommez la marque, le produit ou la matière du cas."}, {"si": "mentions('dm_consigne','écris|écrivez|rédige|rédigez|propose|proposez|donne|donnez|trouve|trouvez') == 0", "v": "mid", "txt": "La tâche : un verbe d’action, par exemple « Écris » ou « Propose »."}, {"si": "mentions('dm_consigne','sobre|chaleureux|ton simple|ton direct|style|jamais|pas de |sans |interdit|au plus|maximum|évite') == 0", "v": "mid", "txt": "Les contraintes : un ton, une longueur maximale, un mot à ne jamais employer."}, {"si": "mentions('dm_consigne','titres|liste|tableau|mots|lignes|phrases|paragraphe|puces') == 0", "v": "mid", "txt": "Le format : la forme attendue, par exemple « trois titres de huit mots au plus »."}], "sinon": {"v": "ok", "txt": "Les cinq blocs sont présents dans votre texte. Reste la qualité : c’est le travail du formateur, avec la grille."}}]}}]}, {"titre": "Bilan", "cards": [{"k": "prog", "t": "Votre parcours", "h2": "Votre parcours dans cet extrait", "s": 1, "etape": true, "uid": "1-2-0", "liens_titre": "Et ensuite ?", "liens": [{"l": "Voir les formations", "url": "https://pierrickbriand.fr/#formations"}, {"l": "Réserver un échange", "url": "https://pierrickbriand.fr/#contact"}], "html": ""}]}]}], "posq": [], "badges": [["consigne", "Première consigne", "Réussir votre première consigne (1.3) : les cinq blocs présents.", ["1.3"]]], "rangs": [[0, "Découverte"], [25, "Pratique"], [50, "Maîtrise"], [80, "Expertise"]], "cc1": {"titre": "Dossier de démonstration", "nom": "dossier de démonstration", "limite": 15, "alerte": 14, "sections": [{"h": "1. Votre point de départ", "items": [["", ["dm_tache", "dm_verif0"], ["Tâche confiée à une IA", "Ce que je vérifierais"]]]}, {"h": "2. Votre première consigne", "items": [["La consigne", "dm_consigne"], ["Vérifications prévues", "dm_verif"], ["Résultat retenu", "r_consigne"]]}]}, "fill": {}, "acts": {"1.1": {"s": 1, "pts": 5, "title": "Votre point de départ", "type": "ex", "req": ["dm_tache", "dm_verif0"]}, "1.2": {"s": 1, "pts": 5, "title": "Quiz · comment répond un modèle", "type": "quiz", "req": []}, "1.3": {"s": 1, "pts": 10, "title": "Votre première consigne", "type": "ex", "req": ["dm_consigne", "dm_verif"]}}, "rose": {"axes": ["Conversation", "Projet", "Artefact", "Compétence", "Connecteur", "Recherche web", "Tâche planifiée"], "niveaux": ["Je ne connais pas", "J’ai essayé", "Parfois", "Souvent"], "aide": ["Une question, une réponse, sans préparation.", "Un dossier qui garde vos instructions et vos fichiers.", "Une page ou un document affiché à côté de la conversation.", "Une méthode écrite une fois, que Claude réutilise.", "Claude relié à Google Drive, Gmail ou un agenda.", "Claude cherche sur internet et cite ses sources.", "Une demande que Claude refait seul, à heure fixe."]}, "cover": "data:image/webp;base64,UklGRpoFAABXRUJQVlA4II4FAACwpACdASqwBHYCPm02mUmkIyKhIAgAgA2JaW7hd2EbQAnsA99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJiAAA/v/dkP/615+5GAH+kulxpNwoAHiBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", "glossaire": [], "nouveautes": {"version": "2026-12-05", "items": [{"date": "2026-12-05", "texte": "Première version de l’extrait de démonstration.", "cible": "view:home"}]}, "fiches": [], "ressources": [{"titre": "Glossaire du cours", "type": "glossaire", "fichier": "glossaire.pdf", "taille": 9924, "pages": 1}, {"titre": "Le module et son évaluation", "type": "cours", "seance": "O", "fichier": "cours-ouverture.pdf", "taille": 9701, "pages": 1}, {"titre": "Le cours : cartes et consignes", "type": "cours", "seance": "1", "fichier": "cours-seance-1.pdf", "taille": 108205, "pages": 4}], "ressourcesZip": {"fichier": "documents-du-cours.zip", "taille": 117600}}</script>
+<script id="data" type="application/json">{"meta": {"titre": "Découvrir un cours interactif", "etiquette": "Démonstration", "niveau": "Visiteurs du site", "ecole": "Démonstration", "enseignant": "Pierrick Briand", "resume": "un extrait de cours à essayer en dix minutes : comment un modèle de langage écrit, et comment lui écrire une première consigne précise", "adresse": "https://pierrickbriand.fr/decouvrir-un-cours-interactif/", "fiche": {"classe": "Visiteurs du site", "annee": "2026-2027", "duree": "10 min", "objectifs": ["expliquer comment un modèle de langage produit un texte", "écrire une consigne en cinq blocs", "dire ce qu’il faut vérifier dans une réponse avant de la publier"], "travail": "groupe", "agenda": "", "livrables": [{"code": "CONSIGNE", "intitule": "Votre première consigne", "echeance": "", "travail": "groupe", "coefficient": 1, "grille": [{"critere": "Les cinq blocs", "points": 8, "description": "rôle, contexte, tâche, contraintes et format figurent dans la consigne"}, {"critere": "Contexte fidèle au cas", "points": 4, "description": "la marque, le produit et la cible sont ceux du cas, sans ajout inventé"}, {"critere": "Contraintes vérifiables", "points": 4, "description": "longueur, ton ou mots interdits : on peut contrôler la réponse"}, {"critere": "Vérification prévue", "points": 4, "description": "ce qui sera vérifié avant de publier est nommé, promesses comprises"}]}]}, "cle": "demo-decouvrir-cours", "fichier": "decouvrir-un-cours-inter-demonstrat-2026", "onglet": "Démonstration", "logo": "DU", "marque": "Démonstration", "marque_sous": "Cours interactif · extrait", "groupe_max": 2, "groupe_act": "1.1", "export_act": "1.3", "empreintes": true, "demo": true, "retour": {"url": "https://pierrickbriand.fr/", "libelle": "Retour à pierrickbriand.fr"}}, "seances": [{"id": "O", "titre": "Ouverture", "sous": "Découvrir un cours interactif", "notions": [{"titre": "Bienvenue", "cards": [{"k": "cover", "t": "Bienvenue", "html": "<h1 class=\"long\">Découvrir un cours interactif<\/h1>\n<p class=\"sub\">Vous testez un extrait de cours, tel qu’un apprenant le vit : deux écrans de cours, une question ouverte, un quiz et un livrable. Comptez dix minutes.<\/p>\n<p class=\"sub\">Aucune connexion, aucun envoi : vos réponses restent dans ce navigateur et s’effacent le lendemain. Rien n’est transmis au formateur.<\/p>\n<p class=\"cred\">Démonstration · Pierrick Briand<\/p>", "uid": "O-0-0"}]}]}, {"id": "1", "titre": "Séance 1", "sous": "Comprendre un modèle et écrire une première consigne", "ch": "Extrait", "notions": [{"titre": "Le cours", "cards": [{"k": "html", "t": "Comment un modèle de langage écrit", "html": "<span class=\"kick\">Le cours · 1 min 30<\/span>\n<p class=\"lead\">Un modèle de langage, comme Claude, ChatGPT ou Gemini, ne cherche pas une réponse dans une encyclopédie. Il écrit un mot, puis le suivant.<\/p>\n<div class=\"sch-etapes\"><p class=\"sacc\">Comment répond un modèle de langage<\/p><ol><li><span class=\"sn\">1<\/span><b>Il a lu<\/b><small>des milliards de textes pendant son entraînement<\/small><\/li><li><span class=\"sn\">2<\/span><b>Vous écrivez<\/b><small>une consigne, avec votre contexte<\/small><\/li><li><span class=\"sn\">3<\/span><b>Il prédit<\/b><small>le mot le plus probable, puis le suivant<\/small><\/li><li><span class=\"sn\">4<\/span><b>Il répond<\/b><small>un texte fluide, qui a l’air sûr de lui<\/small><\/li><li><span class=\"sn\">5<\/span><b>Vous vérifiez<\/b><small>les faits, le ton, les droits<\/small><\/li><\/ol><\/div><p>Le modèle ne « sait » pas qu’un fait est vrai : il calcule ce qui sonne juste. Il peut donc inventer un chiffre ou une citation, avec assurance. On appelle cela une <b>hallucination<\/b>.<\/p>\n<div class=\"cdef\"><b>À retenir.<\/b> L’IA propose un premier jet. Vous décidez, vous vérifiez, et vous répondez de ce qui est publié.<\/div>", "uid": "1-0-0"}, {"k": "html", "t": "Les cinq blocs d’une consigne", "html": "<span class=\"kick\">Le cours · 1 min<\/span>\n<p class=\"lead\">Une consigne précise donne une réponse précise. Elle suit toujours le même plan, en cinq blocs.<\/p>\n<div class=\"sch-etapes\"><p class=\"sacc\">Les cinq blocs d’une consigne<\/p><ol><li><span class=\"sn\">1<\/span><b>Rôle<\/b><small>qui l’IA doit jouer<\/small><\/li><li><span class=\"sn\">2<\/span><b>Contexte<\/b><small>la marque, la cible, la situation<\/small><\/li><li><span class=\"sn\">3<\/span><b>Tâche<\/b><small>ce qu’elle doit produire<\/small><\/li><li><span class=\"sn\">4<\/span><b>Contraintes<\/b><small>ton, mots interdits, longueur<\/small><\/li><li><span class=\"sn\">5<\/span><b>Format<\/b><small>la forme attendue<\/small><\/li><\/ol><\/div><div class=\"cdef\"><b>Le cas, fictif.<\/b> L’Atelier de l’Estuaire fabrique à Lorient des sacs en toile de voile récupérée. Sa série limitée « Marée Haute » compte 800 pièces, dont le cabas Grand Largue. Cible : des actifs urbains de 25 à 40 ans, attentifs à la fabrication. Ce qui est prouvé : voiles récupérées, fabrication en Bretagne, garantie de 5 ans. Ce qui ne l’est pas : « écoresponsable ».<\/div>\n<p>Rien ne marche du premier coup : on essaie, on repère ce qui cloche, puis on corrige la consigne.<\/p>", "uid": "1-0-1"}]}, {"titre": "Les activités", "cards": [{"k": "ex", "t": "1.1 · Votre point de départ", "h2": "Que confieriez-vous à une IA ?", "act": "1.1", "min": 2, "pts": 5, "uid": "1-1-0", "html": "<p class=\"lead\">Une question ouverte, sans bonne ni mauvaise réponse. Dans un vrai cours, le formateur lit ces réponses et y répond. Ici, elles ne quittent pas votre navigateur.<\/p><p>Pensez à une tâche de votre travail. Dites ce que vous confieriez à une IA, puis ce que vous vérifieriez vous-même.<\/p>", "prompts": [], "deliv": "une tâche que vous confieriez à une IA et ce que vous vérifieriez.", "fields": [{"k": "dm_tache", "t": "area", "l": "La tâche que vous confieriez à une IA", "ph": "Ex. préparer le premier jet d’un compte rendu de réunion.", "rows": 2, "o": [], "min": 30, "mw": 0, "req": true}, {"k": "dm_verif0", "t": "area", "l": "Ce que vous vérifieriez vous-même", "ph": "Ex. les noms, les dates, les décisions prises.", "rows": 2, "o": [], "min": 20, "mw": 0, "req": true}]}, {"k": "quiz", "t": "1.2 · Quiz · comment répond un modèle", "h2": "Quatre questions pour vérifier", "act": "1.2", "min": 2, "pts": 5, "uid": "1-1-1", "items": [["Pour écrire une réponse, un modèle de langage…", ["cherche la bonne réponse dans une encyclopédie", "prédit le mot le plus probable, puis le suivant", "recopie un texte écrit par un humain", "comprend le sens comme un humain"], "e:2e5676a326768f2a", "Il calcule ce qui sonne juste, mot après mot. Il ne « sait » pas."], ["Une IA vous donne un chiffre de vente précis, sans source. Que faites-vous ?", ["Je le garde : il a l’air précis", "Je l’arrondis", "Je le vérifie à la source, sinon je le retire", "Je demande à l’IA si elle est sûre, et je le garde"], "e:9103c8b3bcd33ca6", "Un chiffre précis peut être inventé : c’est une hallucination."], ["Dans une consigne, les contraintes servent à…", ["fixer le ton, la longueur et les mots interdits", "choisir le modèle", "donner le nom de la marque", "payer moins cher"], "e:1076dfa1f4f5b7b9", "Elles cadrent la réponse : ton, longueur, mots."], ["Que manque-t-il à « Écris un post sur nos sacs » ?", ["Rien : la demande est claire", "Seulement le format", "Seulement le rôle", "Presque tout : rôle, contexte, contraintes et format"], "e:af1fd9d77bdf607c", "Seule la tâche est là. Sans contexte ni contraintes, la réponse sera générique."]], "html": ""}, {"k": "ex", "t": "1.3 · Votre première consigne", "h2": "Écrire une consigne en cinq blocs", "act": "1.3", "min": 3, "pts": 10, "uid": "1-1-2", "html": "<p class=\"lead\">Le livrable de cet extrait. Vous demandez à une IA trois titres pour la page du cabas Grand Largue, de L’Atelier de l’Estuaire.<\/p><p>Étape 1 · Écrivez votre consigne avec les cinq blocs : rôle, contexte, tâche, contraintes, format.<\/p><p>Étape 2 · Notez ce que vous vérifierez dans la réponse avant de la publier.<\/p><p>Étape 3 · Cliquez sur « Calculer » : la page compte les blocs présents dans votre texte. Elle contrôle une présence, pas une qualité. Dans un vrai cours, le formateur note le livrable avec la grille.<\/p><details class=\"srcs\"><summary>La grille d’évaluation du livrable, sur 20 points<\/summary><ol><li><b>Les cinq blocs<\/b>, 8 points<small> · rôle, contexte, tâche, contraintes et format figurent dans la consigne<\/small><\/li><li><b>Contexte fidèle au cas<\/b>, 4 points<small> · la marque, le produit et la cible sont ceux du cas, sans ajout inventé<\/small><\/li><li><b>Contraintes vérifiables<\/b>, 4 points<small> · longueur, ton ou mots interdits : on peut contrôler la réponse<\/small><\/li><li><b>Vérification prévue<\/b>, 4 points<small> · ce qui sera vérifié avant de publier est nommé, promesses comprises<\/small><\/li><\/ol><\/details>", "prompts": [], "deliv": "votre consigne en cinq blocs et ce que vous vérifierez dans la réponse.", "fields": [{"k": "dm_consigne", "t": "area", "l": "Votre consigne", "ph": "Ex. Tu es concepteur-rédacteur. L’Atelier de l’Estuaire fabrique à Lorient…", "rows": 5, "o": [], "min": 120, "mw": 0, "req": true}, {"k": "dm_verif", "t": "area", "l": "Ce que vous vérifierez dans la réponse", "ph": "Ex. aucune promesse sans preuve, la longueur des titres…", "rows": 2, "o": [], "min": 30, "mw": 0, "req": true}], "calc": {"store": "r_consigne", "bouton": "Calculer", "out": [{"k": "blocs", "l": "Blocs présents dans votre texte", "f": "mentions('dm_consigne','tu es|vous êtes|agis comme|agissez comme|en tant que|ton rôle|votre rôle') + mentions('dm_consigne','estuaire|lorient|voile|cabas|marée haute|grand largue') + mentions('dm_consigne','écris|écrivez|rédige|rédigez|propose|proposez|donne|donnez|trouve|trouvez') + mentions('dm_consigne','sobre|chaleureux|ton simple|ton direct|style|jamais|pas de |sans |interdit|au plus|maximum|évite') + mentions('dm_consigne','titres|liste|tableau|mots|lignes|phrases|paragraphe|puces')", "unit": "sur 5", "dec": 0, "jauge": {"min": 0, "max": 5}, "seuils": [[2, "peu de blocs", "bad"], [4, "presque tous", "mid"], [5, "les cinq", "ok"]], "aide": "La page cherche des mots repères de chaque bloc. Elle contrôle une présence, pas la qualité de la consigne."}, {"k": "manque", "l": "Retour sur vos blocs", "cas": [{"si": "mentions('dm_consigne','tu es|vous êtes|agis comme|agissez comme|en tant que|ton rôle|votre rôle') == 0", "v": "mid", "txt": "Le rôle : dites à l’IA qui elle doit jouer, par exemple « Tu es concepteur-rédacteur »."}, {"si": "mentions('dm_consigne','estuaire|lorient|voile|cabas|marée haute|grand largue') == 0", "v": "mid", "txt": "Le contexte : nommez la marque, le produit ou la matière du cas."}, {"si": "mentions('dm_consigne','écris|écrivez|rédige|rédigez|propose|proposez|donne|donnez|trouve|trouvez') == 0", "v": "mid", "txt": "La tâche : un verbe d’action, par exemple « Écris » ou « Propose »."}, {"si": "mentions('dm_consigne','sobre|chaleureux|ton simple|ton direct|style|jamais|pas de |sans |interdit|au plus|maximum|évite') == 0", "v": "mid", "txt": "Les contraintes : un ton, une longueur maximale, un mot à ne jamais employer."}, {"si": "mentions('dm_consigne','titres|liste|tableau|mots|lignes|phrases|paragraphe|puces') == 0", "v": "mid", "txt": "Le format : la forme attendue, par exemple « trois titres de huit mots au plus »."}], "sinon": {"v": "ok", "txt": "Les cinq blocs sont présents dans votre texte. Reste la qualité : c’est le travail du formateur, avec la grille."}}]}}]}, {"titre": "Bilan", "cards": [{"k": "prog", "t": "Votre parcours", "h2": "Votre parcours dans cet extrait", "s": 1, "etape": true, "uid": "1-2-0", "liens_titre": "Et ensuite ?", "liens": [{"l": "Voir les formations", "url": "https://pierrickbriand.fr/#formations"}, {"l": "Réserver un échange", "url": "https://pierrickbriand.fr/#contact"}], "html": ""}]}]}], "posq": [], "badges": [["consigne", "Première consigne", "Réussir votre première consigne (1.3) : les cinq blocs présents.", ["1.3"]]], "rangs": [[0, "Découverte"], [25, "Pratique"], [50, "Maîtrise"], [80, "Expertise"]], "cc1": {"titre": "Dossier de démonstration", "nom": "dossier de démonstration", "limite": 15, "alerte": 14, "sections": [{"h": "1. Votre point de départ", "items": [["", ["dm_tache", "dm_verif0"], ["Tâche confiée à une IA", "Ce que je vérifierais"]]]}, {"h": "2. Votre première consigne", "items": [["La consigne", "dm_consigne"], ["Vérifications prévues", "dm_verif"], ["Résultat retenu", "r_consigne"]]}]}, "fill": {}, "acts": {"1.1": {"s": 1, "pts": 5, "title": "Votre point de départ", "type": "ex", "req": ["dm_tache", "dm_verif0"]}, "1.2": {"s": 1, "pts": 5, "title": "Quiz · comment répond un modèle", "type": "quiz", "req": []}, "1.3": {"s": 1, "pts": 10, "title": "Votre première consigne", "type": "ex", "req": ["dm_consigne", "dm_verif"]}}, "rose": {"axes": ["Conversation", "Projet", "Artefact", "Compétence", "Connecteur", "Recherche web", "Tâche planifiée"], "niveaux": ["Je ne connais pas", "J’ai essayé", "Parfois", "Souvent"], "aide": ["Une question, une réponse, sans préparation.", "Un dossier qui garde vos instructions et vos fichiers.", "Une page ou un document affiché à côté de la conversation.", "Une méthode écrite une fois, que Claude réutilise.", "Claude relié à Google Drive, Gmail ou un agenda.", "Claude cherche sur internet et cite ses sources.", "Une demande que Claude refait seul, à heure fixe."]}, "cover": "data:image/webp;base64,UklGRpoFAABXRUJQVlA4II4FAACwpACdASqwBHYCPm02mUmkIyKhIAgAgA2JaW7hd2EbQAnsA99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJiAAA/v/dkP/615+5GAH+kulxpNwoAHiBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", "glossaire": [], "nouveautes": {"version": "2026-12-14", "items": [{"date": "2026-12-14", "texte": "Le texte que vous surlignez à la souris reste lisible, en clair comme en sombre.", "cible": "view:ressources"}, {"date": "2026-12-05", "texte": "Première version de l’extrait de démonstration.", "cible": "view:home"}]}, "fiches": [], "ressources": [{"titre": "Glossaire du cours", "type": "glossaire", "fichier": "glossaire.pdf", "taille": 9924, "pages": 1}, {"titre": "Le module et son évaluation", "type": "cours", "seance": "O", "fichier": "cours-ouverture.pdf", "taille": 9701, "pages": 1}, {"titre": "Le cours : cartes et consignes", "type": "cours", "seance": "1", "fichier": "cours-seance-1.pdf", "taille": 108197, "pages": 4}], "ressourcesZip": {"fichier": "documents-du-cours.zip", "taille": 117589}}</script>
 
 <script>//---------------------------------------------------------------------
 //
@@ -4335,6 +4349,7 @@ function save() {
   clearTimeout(saveT);
   saveT = setTimeout(writeState, 250);
   $$('.savedTxt').forEach(el => el.textContent = 'Enregistré à ' + hhmm(new Date()));
+  marqueursSuivi();
   const c = $('#cloud');
   if (c) { c.classList.add('busy'); c.dataset.tt = 'Enregistrement…'; clearTimeout(c._t); c._t = setTimeout(() => { c.classList.remove('busy'); cloudTip(); }, 700); }
 }
@@ -4362,6 +4377,8 @@ document.addEventListener('suivi:etat', () => { cloudTip(); const r = document.q
 const hhmm = d => d.getHours() + NB + 'h' + NB + String(d.getMinutes()).padStart(2, '0');
 
 /* ---------- index des cartes ---------- */
+// numéro affiché d'une séance : son champ facultatif « num » (ex. « 3 bis »), sinon son identifiant
+const seaNum = id => { const s = D.seances.find(x => String(x.id) === String(id)); return s && s.num ? s.num : id; };
 const CARDS = [];
 D.seances.forEach((s, si) => s.notions.forEach((n, ni) => n.cards.forEach((c, ci) => {
   c.id = c.uid || (s.id + '-' + ni + '-' + ci); c.si = si; c.ni = ni; c.ci = ci; c.idx = CARDS.length;
@@ -4815,6 +4832,47 @@ const EMOJI = {cible:'🎯', gain:'💶', page:'🧩', prototype:'🔌', testeur
 let cur = 0;
 const openSea = new Set();
 let lastSi = null; // au chargement, toutes les séances sont fermées
+
+/* ---------- signal d'activité pour l'Atelier du formateur (moteur v23, 9 décembre 2026) ----------
+   suivi.js (Atelier) envoie toutes les 15 secondes une « trace » : où en est l'étudiant (séance, écran, titre, avancement).
+   Il la lit dans la page : fonction window.KIT_ETAT() (contrat du moteur Blanc pur), et, pour suivi.js 4.5.0 qui ne la
+   connaît pas encore, dans des marqueurs cachés au format de l'ancien moteur (.slide.on[data-title], #cnt, #bProg, [data-pc]).
+   Seules des positions et des pourcentages : jamais une réponse, jamais un nom. Sans suivi.js, rien ne part. */
+let ACT_SI = null;
+function etatSuivi() {
+  const c = CARDS[cur]; if (!c) return null;
+  if (!ACT_SI) { ACT_SI = {}; CARDS.forEach(x => { if (x.act) ACT_SI[x.act] = x.si; }); }
+  const num = x => /^\d+$/.test(String(x.id)) ? +x.id : null;
+  const sc = [];
+  D.seances.forEach((sea, si) => {
+    const n = num(sea); if (!n || n > 20) return;
+    let tot = 0, got = 0;
+    Object.entries(D.acts || {}).forEach(([id, a]) => { if (ACT_SI[id] === si) { tot += a.pts; got += a.pts * actRatio(id); } });
+    sc[n - 1] = tot ? Math.round(got / tot * 100) : 0;
+  });
+  for (let k = 0; k < sc.length; k++) if (sc[k] === undefined) sc[k] = 0;
+  const sea = D.seances[c.si];
+  return {s: num(sea), i: cur + 1, n: CARDS.length, ti: String(c.t || '').slice(0, 80), sc, m: globalPct(), seance: sea.titre || ''};
+}
+window.KIT_ETAT = () => { try { const e = etatSuivi(); if (!e) return null; const {seance, ...o} = e; return o; } catch (err) { return null; } };
+function marqueursSuivi() {
+  try {
+    if (META.demo) return;
+    const e = etatSuivi(); if (!e) return;
+    let b = document.getElementById('kit-suivi');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'kit-suivi'; b.hidden = true; b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = CARDS.map(() => '<div class="slide"></div>').join('') + '<span id="cnt"></span><span id="bProg"></span>' + Array.from({length: e.sc.length}, (_, k) => `<span data-pc="${k + 1}"></span>`).join('');
+      document.body.appendChild(b);
+    }
+    const sl = b.querySelectorAll('.slide');
+    sl.forEach((x, k) => { x.classList.toggle('on', k === cur); x.removeAttribute('data-title'); });
+    if (sl[cur]) sl[cur].setAttribute('data-title', e.ti);
+    b.querySelector('#cnt').textContent = (e.s ? 'Séance ' + seaNum(e.s) : 'Ouverture') + ' · ' + e.seance;
+    b.querySelector('#bProg').textContent = e.m + ' %';
+    e.sc.forEach((v, k) => { const q = b.querySelector(`[data-pc="${k + 1}"]`); if (q) q.textContent = String(v); });
+  } catch (err) {}
+}
 function renderMenu() {
   const c = CARDS[cur];
   const m = $('#menu');
@@ -4824,7 +4882,7 @@ function renderMenu() {
     const isCur = si === c.si;
     const date = s.date ? new Date(s.date + 'T12:00').toLocaleDateString('fr-FR', {day:'numeric', month:'long'}) : '';
     return `<div class="sea ${openSea.has(si) ? 'open' : ''} ${isCur ? 'cur' : ''}" data-si="${si}">
-      <button type="button" aria-expanded="${openSea.has(si)}"><span class="num">${s.id === 'O' ? '◆' : s.id}</span>
+      <button type="button" aria-expanded="${openSea.has(si)}"><span class="num">${s.id === 'O' ? '◆' : esc(seaNum(s.id))}</span>
       <span class="tt"><b>${esc(s.titre)}${s.ch ? ' · ' + esc(s.ch) : ''}</b><small>${esc(date ? date + ' · ' + s.sous : s.sous)}</small></span>${ICON.chev}</button>
       <div class="nots"><div><ul>${s.notions.map((n, ni) => {
         const done = n.cards.filter(cardDone).length, p = Math.round(done / n.cards.length * 100);
@@ -4975,7 +5033,7 @@ function progHtml(c) {
 // Point d'étape (carte « prog » avec "etape": true) : à la fin d'une séance, l'état de la copie chez l'enseignant et le PDF du travail à ce stade.
 function etapeHtml() {
   const [t, k] = copieTxt();
-  return `<h3>Votre dossier à ce stade</h3><p class="etp-cop" data-st="${k}">${fr(esc(t))}.</p><p class="small">${fr(k === 'ok' ? 'Vous n’avez rien à envoyer : votre enseignant voit votre travail tel qu’il est maintenant. Le PDF vous sert de copie.' : 'Exportez le PDF de votre travail à ce stade et gardez-le : c’est votre preuve de travail pour cette séance.')}</p><div class="row-btns"><button class="btn ghostb" type="button" data-act="print">Exporter en PDF</button></div>`;
+  return `<h3>Votre dossier à ce stade</h3><p class="etp-cop" data-st="${k}">${fr(esc(t))}.</p><p class="small">${fr(k === 'ok' ? 'Vous n’avez rien à envoyer : votre enseignant voit votre travail tel qu’il est maintenant. Le PDF vous sert de copie.' : 'Exportez le PDF de votre travail à ce stade et gardez-le : c’est votre preuve de travail pour cette séance.')}</p><div class="row-btns"><button class="btn ghostb" type="button" data-act="print">Exporter en PDF</button></div>${envoiBloc()}`;
 }
 /* ---------- point d'étape de fin de séance ---------- */
 const endP = t => /[.?!…]$/.test(t.trim()) ? t : t + '.';
@@ -4993,7 +5051,7 @@ function pointHtml(s) {
 <div class="pgrid"><div><h4>Fait</h4>${d.done.length ? `<ul>${d.done.map(li).join('')}</ul>` : `<p class="small">${fr('Aucune activité terminée pour l’instant.')}</p>`}</div>
 <div><h4>Reste à faire</h4>${d.todo.length ? `<ul>${d.todo.map(li).join('')}</ul>` : `<p class="small">${fr('Rien : la séance est complète.')}</p>`}</div></div>
 ${d.next ? `<p><b>${fr('Séance suivante : ')}</b>${esc(d.next.titre)}${d.next.ch ? ' · ' + esc(d.next.ch) : ''}${d.next.date ? ', ' + esc(fdate(d.next.date)) : ''}${d.nextActs.length ? fr(' ; elle commence par ') + d.nextActs.map(c => esc(c.act) + ' · ' + esc(D.acts[c.act].title)).join(', ') : ''}.</p>` : ''}
-<div class="row-btns"><button class="btn" type="button" data-act="pointcopy" data-s="${esc(String(s))}">Copier la consigne de reprise</button><button class="btn ghostb" type="button" data-act="pointprint" data-s="${esc(String(s))}">Imprimer le point d'étape</button></div>
+<div class="row-btns"><button class="btn${envoiPossible() ? ' ghostb' : ''}" type="button" data-act="pointcopy" data-s="${esc(String(s))}">Copier la consigne de reprise</button><button class="btn ghostb" type="button" data-act="pointprint" data-s="${esc(String(s))}">Imprimer le point d'étape</button></div>
 <p class="small">${fr('La consigne de reprise résume votre avancement : collez-la dans le projet Claude du groupe au début de la séance suivante.')}</p></section>`;
 }
 function pointText(s) {
@@ -5076,6 +5134,111 @@ function missing() {
   return [...new Set(out)];
 }
 
+/* ---------- envoi du dossier PDF à l'Atelier (moteur v24, 9 décembre 2026) ----------
+   Comme le moteur à diaporama (moteur/deck.js, sendWork) : un POST à envoi_url, SANS champ « action » (l'Atelier traite
+   alors le message comme un envoi : Publiques.gs, doPost puis recevoir_), avec { app, gid, cols, row, data, pdf (base64),
+   pdfnom, pages, base }. suivi.js ajoute le code ou le jeton de l'étudiant. Le PDF est fabriqué dans la page (jsPDF) :
+   relevé du parcours, réponses de toutes les activités, quiz compris, dossier du projet. Les notes personnelles n'y sont jamais.
+   data (format blanc-v1) : { app, v: 1, f: 'blanc-v1', ver, date, G: {membres, marque}, S: {v, q, pos, rose}, J: {seen, badges, rev}, avancement, incomplet }. */
+const ENVOI_URL = (window.COURS && window.COURS.envoi_url) || '', APPID = (window.COURS && window.COURS.app_id) || '';
+const KENV = KEY + '-envoi-v1', KGID = KEY + '-gid-v1'; // restent sur l'appareil : jamais copiées par suivi.js
+const envoiPossible = () => !!(ENVOI_URL && APPID && !META.demo && window.jspdf && window.jspdf.jsPDF);
+const pdfTxt = t => String(t == null ? '' : t).replace(/[    ]/g, ' ').replace(/[→➔]/g, '->').replace(/✓/g, 'oui').replace(/✗/g, 'non')
+  .replace(/[^\n -~¡-ÿ–‘-”…€Œœ]/g, '');
+function envoiTxt() {
+  const e = rd(KENV);
+  if (!e || !e.date) return ['Dossier pas encore envoyé à l’enseignant.', ''];
+  const d = new Date(e.date), j = d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'}) + ' à ' + hhmm(d);
+  return e.ok ? ['Dossier reçu par l’enseignant le ' + j + '.', 'ok'] : ['Dossier envoyé le ' + j + ', mais la réception n’est pas confirmée : prévenez votre enseignant.', 'due'];
+}
+function pdfDossier() {
+  const JP = window.jspdf; if (!JP || !JP.jsPDF) return null;
+  const doc = new JP.jsPDF({unit: 'mm', format: 'a4'}), PW = 210, PH = 297, M = 18, CW = PW - 2 * M, MM = 0.3528; let y = M;
+  const ensure = h => { if (y + h > PH - 20) { doc.addPage(); y = M; } };
+  const write = (t, o = {}) => { const size = o.size || 10, lh = size * MM * 1.45, x = o.x || 0;
+    doc.setFont('helvetica', o.bold ? 'bold' : o.ital ? 'italic' : 'normal'); doc.setFontSize(size); doc.setTextColor(...(o.color || [32, 33, 36]));
+    String(t).split('\n').forEach(par => doc.splitTextToSize(pdfTxt(par) || ' ', CW - x).forEach(l => { ensure(lh); doc.text(l, M + x, y + size * MM); y += lh; })); };
+  const gap = h => { y += h; };
+  const head = (t, size = 13) => { ensure(14); gap(3); write(t, {bold: true, size, color: [11, 87, 208]}); gap(1); };
+  const nm = val('et_nom') || moiLabel() || '';
+  const day = new Date().toLocaleDateString('fr-FR', {day: 'numeric', month: 'long', year: 'numeric'});
+  write(META.titre || META.etiquette || 'Cours', {bold: true, size: 17}); gap(1);
+  write(META.etiquette || '', {size: 10, color: [95, 99, 104]}); gap(3);
+  write('Étudiant : ' + (nm || 'non renseigné') + (HAS_GRNOM ? '\nGroupe : ' + (val('gr_nom') || 'non renseigné') : '') + ((G.membres || []).length ? '\nMembres : ' + G.membres.join(', ') : '') + '\nDossier établi le ' + day);
+  let got = 0, doneN = 0; ACTS.forEach(c => { const a = D.acts[c.act]; if (!a) return; got += a.pts * actRatio(c.act); if (actStatus(c) === 'done') doneN++; });
+  write('Bilan : ' + doneN + ' activité' + (doneN > 1 ? 's' : '') + ' faite' + (doneN > 1 ? 's' : '') + ' sur ' + ACTS.length + ' - ' + (Math.round(got * 10) / 10) + ' points sur ' + TOTAL_PTS + ' - avancement ' + globalPct() + ' % - rang : ' + rank(globalPct()) + '\nCode de contrôle : ' + controlCode(), {bold: true});
+  head('Relevé du parcours');
+  D.seances.forEach((sea, si) => { const list = ACTS.filter(c => c.si === si); if (!list.length) return;
+    write(sea.titre + (sea.ch ? ' · ' + sea.ch : ''), {bold: true, size: 10.5});
+    list.forEach(c => { const st = actStatus(c), ok = st === 'done', a = D.acts[c.act] || {title: c.t, pts: 0}, sc = (c.k === 'quiz' || c.k === 'blind') && ok ? ' (' + quizScore(c) + '/' + c.items.length + ')' : '';
+      write(c.act + ' · ' + a.title + ' : ' + (ok ? 'fait' : st.includes('progress') ? 'commencé' : 'non fait') + sc + ' - ' + (Math.round(a.pts * actRatio(c.act) * 10) / 10) + '/' + a.pts + ' pt', {x: 4, size: 9.5}); });
+    gap(1.5); });
+  head('Réponses, séance par séance');
+  D.seances.forEach((sea, si) => { const list = ACTS.filter(c => c.si === si); if (!list.length) return;
+    gap(1); write(sea.titre + (sea.ch ? ' · ' + sea.ch : ''), {bold: true, size: 11.5});
+    list.forEach(c => { const a = D.acts[c.act] || {title: c.t}; gap(1.5); write(c.act + ' · ' + a.title, {bold: true, size: 10.5});
+      if (c.k === 'quiz' || c.k === 'blind') { const ans = S.q[c.act] || {};
+        c.items.forEach((it, i) => { const r = ans[i]; write((i + 1) + '. ' + it[0], {x: 3, size: 9.5});
+          if (r === undefined) { write('Pas de réponse.', {x: 7, size: 9.5, ital: true, color: [95, 99, 104]}); return; }
+          const lab = (c.k === 'blind' ? c.labels : it[1])[r], bon = r === rightOf(c, it);
+          write('Réponse : ' + lab + ' (' + (bon ? 'juste' : 'faux') + ')', {x: 7, size: 9.5}); }); }
+      else (c.fields || []).forEach(f => { const v = val(f.k); write(f.l, {x: 3, size: 9, color: [95, 99, 104]}); write(v || '(vide)', {x: 3, size: 10, ital: !v}); gap(0.8); }); }); });
+  if (D.cc1) { head('Le dossier du projet');
+    D.cc1.sections.forEach(sec => { write(sec.h, {bold: true, size: 10.5}); sec.items.forEach(([lab, keys, subs]) => {
+      (Array.isArray(keys) ? keys : [keys]).forEach((k, i) => { write((lab ? lab + ' · ' : '') + (Array.isArray(keys) && subs ? subs[i] : (lab ? '' : 'Synthèse')), {x: 3, size: 9, color: [95, 99, 104]}); write(val(k) || 'à compléter', {x: 3}); gap(0.8); }); }); }); }
+  const n = doc.getNumberOfPages();
+  for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(95, 99, 104);
+    doc.text(pdfTxt(COPY_LINE), M, PH - 11, {maxWidth: CW - 14}); doc.text(p + ' / ' + n, PW - M, PH - 11, {align: 'right'}); }
+  return {doc, pages: n, nom: 'Dossier – ' + (META.etiquette || META.titre || 'Cours') + ' – ' + (nm || (G.membres || []).join(', ') || 'étudiant')};
+}
+function envoiDossier(btn, say, auto) {
+  if (auto) { btn = {}; say = () => {}; }
+  if (!envoiPossible()) { say('L’envoi n’est pas disponible dans cette page.'); return; }
+  const st = SV();
+  if (st && st.test) { say('Mode test : rien n’est envoyé à l’enseignant.'); return; }
+  if (st && !st.identifie) { say('Vous n’êtes pas identifié : connectez-vous à votre compte pour envoyer votre dossier.'); return; }
+  let r; try { r = pdfDossier(); } catch (e) { r = null; if (window.console) console.error(e); }
+  if (!r) { say('Le PDF n’a pas pu être fabriqué. Utilisez « Exporter en PDF » et transmettez-le à votre enseignant.'); return; }
+  let gid = ''; try { gid = localStorage.getItem(KGID) || ''; if (!gid) { gid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem(KGID, gid); } } catch (e) {}
+  if (!gid) gid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const now = new Date(), pct = globalPct(), nm = val('et_nom') || moiLabel() || '';
+  const incomplet = ACTS.some(c => actStatus(c) !== 'done');
+  const data = {app: APPID, v: 1, f: FMT, ver: NEWS_V || '', date: now.toISOString(), G: {membres: G.membres || [], marque: G.marque || ''},
+    S: {_f: FMT, v: S.v, q: S.q, pos: S.pos, rose: S.rose || {}}, J: {_f: FMT, seen: S.seen, badges: S.badges, rev: S.rev}, avancement: pct + ' %', incomplet};
+  const cols = ['Étudiant', 'Groupe', 'Avancement %', 'Points', 'Rang', 'Code de contrôle'];
+  const row = [nm || (G.membres || []).join(', ') || gid, val('gr_nom') || '', pct, Math.round(ACTS.reduce((t, c) => t + ((D.acts[c.act] || {pts: 0}).pts * actRatio(c.act)), 0) * 10) / 10, rank(pct), controlCode()];
+  let pdf = ''; try { pdf = r.doc.output('datauristring').split(',')[1] || ''; } catch (e) { pdf = ''; }
+  if (!pdf) { say('Le PDF n’a pas pu être fabriqué. Utilisez « Exporter en PDF ».'); return; }
+  let rev = 0; try { const c = st && st.copie; rev = c && isFinite(+c.rev) ? +c.rev : 0; } catch (e) {}
+  const body = JSON.stringify({app: APPID, gid, cols, row, data, pdf, pdfnom: r.nom, pages: r.pages, avancement: pct + ' %', incomplet, base: rev});
+  btn.disabled = true; say('Envoi en cours…');
+  const fin = (ok, t) => { btn.disabled = false; try { localStorage.setItem(KENV, JSON.stringify({date: new Date().toISOString(), ok, auto: !!auto})); } catch (e) {} majEnvoi(); say(t); };
+  if (!window.fetch) { fin(false, 'Envoi impossible dans ce navigateur. Utilisez « Exporter en PDF » et transmettez-le.'); return; }
+  fetch(ENVOI_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body, redirect: 'follow'})
+    .then(rp => rp.json())
+    .then(o => { if (o && o.ok) fin(true, 'Dossier reçu par l’enseignant' + (o.tardif ? ' (après la date limite)' : '') + '.'); else { btn.disabled = false; say('L’envoi a été refusé (' + ((o && o.err) || 'erreur inconnue') + '). Utilisez « Exporter en PDF » et transmettez-le.'); } })
+    .catch(() => { fetch(ENVOI_URL, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body}) // réponse illisible (sécurité du navigateur) : on renvoie sans la lire
+      .then(() => fin(false, 'Dossier envoyé, mais la réception n’est pas confirmée. Prévenez votre enseignant si elle ne s’affiche pas.'))
+      .catch(() => { btn.disabled = false; say('Envoi impossible : vérifiez votre connexion, puis recommencez.'); }); });
+}
+/* Envoi automatique : à l'ouverture de la carte point d'étape ou de la carte dossier, puis au plus un par heure.
+   Même gid (KGID, stocké sur l'appareil) à chaque envoi : l'Atelier remplace le PDF de l'étudiante au lieu d'en ajouter un. */
+const KAUTO = KEY + '-envoi-auto-v1', HEURE = 3600000;
+function envoiAuto() {
+  if (!envoiPossible()) return;
+  const st = SV(); if (st && (st.test || !st.identifie)) return;
+  let t = 0; try { t = +localStorage.getItem(KAUTO) || 0; } catch (e) {}
+  if (Date.now() - t < HEURE) return;
+  try { localStorage.setItem(KAUTO, String(Date.now())); } catch (e) { return; }
+  envoiDossier(null, null, true);
+}
+function envoiBloc() {
+  if (!envoiPossible()) return '';
+  const [t, k] = envoiTxt();
+  return `<div class="envoi"><p class="env-st" data-st="${k}" aria-live="polite">${fr(esc(t))}</p><div class="row-btns"><button class="btn" type="button" data-act="envoi">Envoyer mon dossier</button></div><p class="small">${fr('Le PDF envoyé reprend votre relevé et toutes vos réponses, quiz compris. Il part aussi tout seul quand vous ouvrez cette carte, au plus une fois par heure. Le dernier envoi remplace le précédent.')}</p></div>`;
+}
+function majEnvoi() { const [t, k] = envoiTxt(); $$('.env-st').forEach(el => { el.textContent = fr(t); el.dataset.st = k; }); }
+
 function cardHtml(c) {
   if (c.k === 'cover') return `<article class="card cover" data-k="cover" data-idx="${c.idx}"><div class="body">${c.html}<button class="btn go" type="button" data-next>Commencer le parcours ${ICON.right.replace('<svg', '<svg width="16" height="16"')}</button></div></article>`;
   if (c.k === 'closing') return `<article class="card closing" data-idx="${c.idx}"><div class="body"><h1>${esc(c.h1 || 'Des questions ?').replace(' ?', NB + '?')}</h1><p class="lead">${esc(fr(c.lead || 'Merci pour ce parcours. Bonne soutenance.'))}</p></div></article>`;
@@ -5090,9 +5253,9 @@ function cardHtml(c) {
   else if (c.k === 'rattrape') body = (c.html || '') + `<div class="acts">${(c.ids || []).map(id => { const k = CARDS.find(x => x.id === id); if (!k) return ''; const ok = cardDone(k), s = D.seances[k.si];
       return `<button class="act ${ok ? 'ok' : ''}" type="button" data-go="${k.idx}"><span class="st">${ok ? '✓' : ''}</span><span><b>${esc(k.t)}</b><br><small>${esc(s.titre)}${k.pts ? ' · ' + k.pts + NB + 'pts' : ''} · ${ok ? 'fait' : 'à faire'}</small></span><span>${ICON.right.replace('<svg', '<svg width="18" height="18"')}</span></button>`; }).join('')}</div>`;
   else if (c.k === 'dossier') body = connected()
-    ? `<p class="lead">${fr('Chaque étudiant exporte son parcours complet en PDF, puis l’envoie au formateur : le relevé de ses activités, puis le dossier du projet. Votre travail est copié chez l’enseignant à chaque enregistrement.')}</p><div class="row-btns"><button class="btn" type="button" data-act="print">Exporter en PDF</button><button class="btn ghostb" type="button" data-act="copydos">Copier le texte</button></div>`
-    : `<p class="lead">${fr('Chaque étudiant exporte son parcours complet en PDF, puis l’envoie au formateur : le relevé de ses activités, puis le dossier du projet. Vous avez travaillé sur l’ordinateur d’un autre membre ? Importez d’abord sa sauvegarde (.json).')}</p><div class="row-btns"><button class="btn" type="button" data-act="print">Exporter en PDF</button><button class="btn ghostb" type="button" data-act="copydos">Copier le texte</button><button class="btn ghostb" type="button" data-act="export">Sauvegarder (.json)</button><button class="btn ghostb" type="button" data-act="import">Importer une sauvegarde</button></div>`;
-  if (c.k === 'dossier') body += `${releveHtml()}<h3 class="dosh">Le dossier du projet</h3><div class="dos">${dossierHtml()}</div>`;
+    ? `<p class="lead">${fr('Chaque étudiant exporte son parcours complet en PDF, puis l’envoie au formateur : le relevé de ses activités, puis le dossier du projet. Votre travail est copié chez l’enseignant à chaque enregistrement.')}</p><div class="row-btns"><button class="btn${envoiPossible() ? ' ghostb' : ''}" type="button" data-act="print">Exporter en PDF</button><button class="btn ghostb" type="button" data-act="copydos">Copier le texte</button></div>`
+    : `<p class="lead">${fr('Chaque étudiant exporte son parcours complet en PDF, puis l’envoie au formateur : le relevé de ses activités, puis le dossier du projet. Vous avez travaillé sur l’ordinateur d’un autre membre ? Importez d’abord sa sauvegarde (.json).')}</p><div class="row-btns"><button class="btn${envoiPossible() ? ' ghostb' : ''}" type="button" data-act="print">Exporter en PDF</button><button class="btn ghostb" type="button" data-act="copydos">Copier le texte</button><button class="btn ghostb" type="button" data-act="export">Sauvegarder (.json)</button><button class="btn ghostb" type="button" data-act="import">Importer une sauvegarde</button></div>`;
+  if (c.k === 'dossier') body += `${envoiBloc()}${releveHtml()}<h3 class="dosh">Le dossier du projet</h3><div class="dos">${dossierHtml()}</div>`;
   else if (c.k === 'ex') body = (c.html || '') + promptsHtml(c) + (c.deliv ? `<div class="deliv">${ICON.flag}<div><b>À livrer${NB}:</b> ${esc(c.deliv)}</div></div>` : '');
   return `<article class="card" data-k="${c.k}" data-idx="${c.idx}">${headPills(c)}<h2>${esc(title)}</h2><div class="body">${body}</div>${noteHtml(c)}</article>`;
 }
@@ -5152,6 +5315,7 @@ function decorate(el, c) {
 function updateChrome() {
   const c = CARDS[cur];
   S.seen[c.id] = 1; S.last = cur;
+  if (c.etape || c.k === 'dossier') setTimeout(envoiAuto, 600);
   if (lastSi !== null && c.si !== lastSi) openSea.add(c.si);
   lastSi = c.si;
   const s = D.seances[c.si], n = s.notions[c.ni];
@@ -5475,6 +5639,7 @@ function action(a, el) {
   else if (a === 'pointcopy') { copyText(pointText(el.dataset.s)).then(() => toast('Consigne de reprise copiée')); }
   else if (a === 'pointprint') { const p = $('#print'), d = pointData(el.dataset.s); p.innerHTML = `<h1>${fr('Point d’étape · ' + d.s.titre)}</h1><p>${esc(D.meta.etiquette)}${val('et_nom') ? ' · ' + esc(val('et_nom')) : ''}${val('gr_nom') ? ' · ' + esc(val('gr_nom')) : ''}</p>${pointHtml(el.dataset.s)}<h2>Consigne de reprise</h2><pre class="doc" style="white-space:pre-wrap">${esc(pointText(el.dataset.s))}</pre>`; wrapPrint(TRAME_LINE + '.'); print(); }
   else if (a === 'print') { const p = $('#print'); p.innerHTML = `<h1>${fr('Parcours complet et dossier du projet')}</h1><p>${esc(D.meta.etiquette)}${val('et_nom') ? ' · ' + esc(val('et_nom')) : ''}${val('gr_nom') ? ' · ' + esc(val('gr_nom')) : ''}</p>${releveHtml()}<h2 class="pbrk">Le dossier du projet</h2><div class="dos">${dossierHtml().replace(/<h4>/g, '<h2>').replace(/<\/h4>/g, '</h2>')}</div>`; wrapPrint(TRAME_LINE + '.'); print(); }
+  else if (a === 'envoi') envoiDossier(el, say);
   else if (a === 'printseance') printSeance(CARDS[cur].si);
   else if (a === 'present') setPresent(true);
   else if (a === 'qr') openQr();
@@ -5487,7 +5652,7 @@ function action(a, el) {
   else if (a === 'copynotes') copyText(notesText()).then(() => toast('Notes copiées'));
   else if (a === 'copydos') copyText(dossierMd()).then(() => toast('Dossier copié'));
   else if (a === 'asm') { const k = c.asm ? c : CARDS.find(x => x.asm); download(k.asm.fichier, asmMd(k), 'text/markdown'); toast('Fichier ' + esc(k.asm.fichier) + ' téléchargé'); }
-  else if (a === 'asmcopy') copyText(asmMd(c.asm ? c : null)).then(() => toast('Cahier de cadrage copié'));
+  else if (a === 'asmcopy') copyText(asmMd(c.asm ? c : null)).then(() => toast(esc((c.asm && c.asm.copie) || 'Cahier de cadrage copié')));
   else if (a === 'missing') { const m = missing(), out = (el && el.closest('.panel') && $('.missOut', el.closest('.panel'))) || $('.missOut'); out.innerHTML = m.length ? `<div class="cex"><span class="lab">Rubriques à compléter</span><p>${m.map(esc).join(' · ')}</p></div>` : `<div class="cdef"><b>Tout est rempli.</b> Relisez, puis exportez.</div>`; }
   else if (a === 'reset') openDel();
   else if (a === 'calc' && c && c.calc) calcRun(c, el);
@@ -5649,12 +5814,19 @@ function openNews() {
 const inDays = iso => Math.round((new Date(iso + 'T12:00') - new Date(todayIso() + 'T12:00')) / 864e5);
 const whenTxt = iso => { const n = inDays(iso); return n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n > 1 ? 'dans ' + n + NB + 'jours' : n === -1 ? 'hier' : 'il y a ' + (-n) + NB + 'jours'; };
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+/* Cartes pas encore ouvertes (décision de Pierrick du 9 décembre 2026) : titre, séance par séance, avec lien direct. Disparaît quand tout est ouvert. */
+function unopenedHtml() {
+  const by = D.seances.map((sea, si) => [sea, CARDS.filter(c => c.si === si && !S.seen[c.id] && !cardDone(c))]).filter(x => x[1].length);
+  const n = by.reduce((t, x) => t + x[1].length, 0);
+  if (!n) return '';
+  return `<section class="tile unopened"><span class="hk2">Cartes pas encore ouvertes</span><b class="tt3">${n} carte${n > 1 ? 's' : ''}</b><p class="mut">${fr('Ces cartes n’ont pas été ouvertes sur cet appareil. Elles ne changent pas l’anneau, mais le cours les suppose lues.')}</p>${by.map(([sea, cs]) => `<h3 class="uh">${esc(sea.titre)}${sea.ch ? ' · ' + esc(sea.ch) : ''}</h3><ul class="hl3">${cs.map(c => `<li><button type="button" data-go="${c.idx}">${esc(c.t)}</button></li>`).join('')}</ul>`).join('')}</section>`;
+}
 function homeHtml() {
   const started = Object.keys(S.seen).length > 0;
   const li = started && typeof S.last === 'number' && S.last < CARDS.length ? S.last : 0;
   const lc = CARDS[li], ls = D.seances[lc.si], ln = ls.notions[lc.ni];
   const nDone = ln.cards.filter(cardDone).length;
-  const pct = globalPct(), done = CARDS.filter(cardDone).length, cpct = Math.round(done / CARDS.length * 100);
+  const pct = globalPct(), done = CARDS.filter(cardDone).length;
   const pts = Math.round(Object.entries(D.acts).reduce((s, [id, a]) => s + a.pts * actRatio(id), 0));
   const nextRank = D.rangs.find(([m]) => m > pct);
   const st = ACTS.map(c => [c, actStatus(c)]);
@@ -5682,8 +5854,8 @@ function homeHtml() {
   <section class="hero"><div class="hl"><span class="hk2">${started ? 'Reprendre où vous en étiez' : 'Commencer le parcours'}</span><h2>${esc(lc.t)}</h2><p>${esc(ls.titre)}${ls.ch ? ' · ' + esc(ls.ch) : ''} · ${esc(ln.titre)}</p>
     <div class="hprog"><div class="vbar"><i style="width:${Math.round(nDone / ln.cards.length * 100)}%"></i></div><small>${nDone} carte${nDone > 1 ? 's' : ''} terminée${nDone > 1 ? 's' : ''} sur ${ln.cards.length} dans cette partie</small></div>
     <div class="row-btns"><button type="button" class="btn" data-go="${li}">${started ? 'Reprendre' : 'Commencer'}</button></div></div>
-    <div class="hr"><span class="ring big" style="--p:${cpct}"><span>${cpct}${NB}%</span></span><div><small>Rang actuel</small><b>${esc(rank(pct))}</b><small>${done} carte${done > 1 ? 's' : ''} sur ${CARDS.length} · ${pts}${NB}points sur ${TOTAL_PTS}</small>${nextRank ? `<small>Rang suivant${NB}: ${esc(nextRank[1])}, à ${nextRank[0]}${NB}% des points</small>` : ''}</div></div></section>
-  <div class="tiles">${actTile}${seaTile}${lateTile}${revTile}${livTile}</div></div>`;
+    <div class="hr"><span class="ring big" style="--p:${pct}"><span>${pct}${NB}%</span></span><div><small>Rang actuel</small><b>${esc(rank(pct))}</b><small>${pts}${NB}points sur ${TOTAL_PTS} · ${done} carte${done > 1 ? 's' : ''} sur ${CARDS.length} terminée${done > 1 ? 's' : ''}</small>${nextRank ? `<small>Rang suivant${NB}: ${esc(nextRank[1])}, à ${nextRank[0]}${NB}% des points</small>` : ''}<small class="ringnote">${fr('L’anneau compte vos points d’activités, comme le rang. Il ne compte pas les cartes de lecture.')}</small></div></div></section>
+  <div class="tiles">${actTile}${seaTile}${lateTile}${revTile}${livTile}</div>${unopenedHtml()}</div>`;
 }
 /* ---------- glossaire ---------- */
 // Termes : D.glossaire (liste relue par l'auteur) ; à défaut, tirés des infobulles .tip du cours.
@@ -5720,7 +5892,7 @@ function glossListHtml() {
   const letters = [...new Set(items.map(g => letterOf(g.terme)))];
   return letters.map(L => `<section class="tg gsec" id="gl-${L}"><header><div><h2>${L}</h2></div></header>${items.filter(g => letterOf(g.terme) === L).map(g => {
     const seen = glossSeen(g);
-    const links = g.cards.slice(0, 4).map(c => { const s = D.seances[c.si]; return `<button type="button" class="glk" data-go="${c.idx}">${s.id === 'O' ? 'Ouverture' : 'Séance' + NB + esc(s.id)} · ${esc(c.t)}</button>`; }).join('');
+    const links = g.cards.slice(0, 4).map(c => { const s = D.seances[c.si]; return `<button type="button" class="glk" data-go="${c.idx}">${s.id === 'O' ? 'Ouverture' : 'Séance' + NB + esc(seaNum(s.id))} · ${esc(c.t)}</button>`; }).join('');
     return `<article class="gent" id="gl-${g.id}"><div class="gt"><h3>${esc(g.terme)}</h3>${g.tag ? `<span class="pill">${esc(g.tag)}</span>` : ''}${seen ? `<span class="gseen">${ICON.check}Déjà rencontré</span>` : ''}</div><p class="gd">${esc(g.def)}</p>${g.aussi && g.aussi.length ? `<p class="ga">Aussi${NB}: ${g.aussi.map(esc).join(', ')}</p>` : ''}${links ? `<div class="gls"><span>Dans le cours${NB}:</span>${links}${g.cards.length > 4 ? `<span class="gmore">et ${g.cards.length - 4} autre${g.cards.length - 4 > 1 ? 's' : ''}</span>` : ''}</div>` : ''}</article>`;
   }).join('')}</section>`).join('');
 }
