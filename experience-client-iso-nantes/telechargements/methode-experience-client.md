@@ -32,7 +32,7 @@ Friction = (5 − émotion) × effort. Le maximum est 12.
 ## Les règles d’une bonne carte
 
 - Elle décrit ce que vit le client, pas les procédures du magasin.
-- Chaque ligne s’appuie sur une preuve datée : avis public, capture d’écran, observation.
+- Chaque ligne s’appuie sur une preuve : un relevé en ligne daté pour l’étape 1, le dossier d’exercice (fictif) pour les étapes 2 à 8.
 - Elle désigne les points de contact à traiter en premier.
 
 ## Les cinq critères d’une expérience mémorable

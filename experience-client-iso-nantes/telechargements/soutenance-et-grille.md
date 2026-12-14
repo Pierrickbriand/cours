@@ -8,6 +8,8 @@ Mardi 15 décembre 2026, l’après-midi. Chaque groupe présente son plan d’a
 
 Contenu attendu : le diagnostic, le parcours amélioré et les indicateurs de suivi choisis.
 
+Support projeté : le dossier du groupe, exporté en PDF depuis la page du cours. Aucun diaporama n’est demandé.
+
 ## La grille de la soutenance, note de groupe sur 20, 40 % de la note
 
 La soutenance note l’oral seulement. Le fond est noté dans le dossier.
