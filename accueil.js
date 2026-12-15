@@ -271,6 +271,9 @@
       ev.preventDefault();
       ouvrirReservation();
     });
+    // Lien venu d'un PDF ou d'un e-mail : pierrickbriand.fr/#rdv ouvre la réservation dès l'arrivée sur la page.
+    if (location.hash === '#rdv') ouvrirReservation();
+    window.addEventListener('hashchange', function () { if (location.hash === '#rdv') ouvrirReservation(); });
   }
 
   /* ---------------- Demande de programme, de tarif ou de date : fenêtre ---------------- */
