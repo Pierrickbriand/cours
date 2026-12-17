@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Total’ment formé – maquette de démonstration</title>
+<link rel="canonical" href="https://pierrickbriand.fr/total-ment-forme/">
 
 
 
@@ -1744,7 +1745,7 @@ function donnerAvis(jeton, id, note, commentaire) {
     ajouterLigne_(ONGLETS.SATISFACTION, {
       date: aujourdhui_(), demande: d.id, matricule: u.code, role: role, note1a5: note, commentaire: commentaire
     });
-    return { ok: true, message: 'Merci. Votre avis sur « ' + d.intitule + ' » est enregistré (' + note + '/5).' };
+    return { ok: true, message: 'Merci. Votre avis sur « ' + d.intitule + ' » est enregistré (' + note + '\u002f5).' };
   });
 }
 
@@ -2452,13 +2453,13 @@ function xlsx_(b, T, f) {
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
     '<Default Extension="xml" ContentType="application/xml"/>' +
-    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
-    feuilles.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') +
+    '<Override PartName="\u002fxl\u002fworkbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="\u002fxl\u002fstyles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    feuilles.map((s, i) => '<Override PartName="\u002fxl\u002fworksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') +
     '</Types>';
   const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl\u002fworkbook.xml"/>' +
     '</Relationships>';
   const classeur = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
@@ -2494,10 +2495,10 @@ function xlsx_(b, T, f) {
   const fichiers = [
     blob('[Content_Types].xml', types),
     blob('_rels/.rels', rels),
-    blob('xl/workbook.xml', classeur),
-    blob('xl/_rels/workbook.xml.rels', relsClasseur),
-    blob('xl/styles.xml', styles)
-  ].concat(feuilles.map((s, i) => blob('xl/worksheets/sheet' + (i + 1) + '.xml', s.xml)));
+    blob('xl\u002fworkbook.xml', classeur),
+    blob('xl\u002f_rels/workbook.xml.rels', relsClasseur),
+    blob('xl\u002fstyles.xml', styles)
+  ].concat(feuilles.map((s, i) => blob('xl\u002fworksheets/sheet' + (i + 1) + '.xml', s.xml)));
   return Utilities.zip(fichiers, 'requete.xlsx');
 }
 
@@ -3368,7 +3369,7 @@ return {ajouterColonne_,ajouterFormation,ajouterLigne_,ajouterSalarie,alias_,auj
     const tx = (o) => fmtPct.format(o.taux);
     const detail = (o) => o.realisees + ' réalisées ÷ ' + o.base + ' validées ou réalisées';
     const satisf = s => s.avis
-      ? s.satisfaits + ' avis notés 4 ou 5 ÷ ' + s.avis + ' avis · moyenne ' + fmtNb.format(s.moyenne) + '/5'
+      ? s.satisfaits + ' avis notés 4 ou 5 ÷ ' + s.avis + ' avis · moyenne ' + fmtNb.format(s.moyenne) + '\u002f5'
       : 'aucun avis pour l’instant';
     let h = '<div class="bloc" style="margin-top:0"><span class="note">Pour exporter ces chiffres ou le détail des demandes&nbsp;: </span>' +
       '<button class="btn gris" onclick="ouvrir(\'requetes\')">Ouvrir les requêtes</button></div>' +

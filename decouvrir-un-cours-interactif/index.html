@@ -2493,7 +2493,7 @@ var qrcode = function() {
         img += escapeXml(alt);
         img += '"';
       }
-      img += '/>';
+      img += '\u002f>';
 
       return img;
     };
@@ -3425,7 +3425,7 @@ var qrcode = function() {
 
       if (typeof rsBlock == 'undefined') {
         throw 'bad rs block @ typeNumber:' + typeNumber +
-            '/errorCorrectionLevel:' + errorCorrectionLevel;
+            '\u002ferrorCorrectionLevel:' + errorCorrectionLevel;
       }
 
       var length = rsBlock.length / 3;

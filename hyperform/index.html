@@ -3,6 +3,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HyperForm’</title>
+<link rel="canonical" href="https://pierrickbriand.fr/hyperform/">
 <link rel="preconnect" href="https://fonts.googleapis.com/"><link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin=""><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap">
 <meta name="claude:search" content="Maquette de l’application HyperForm’ de suivi du budget formation d’un hypermarché. Salariés, managers, service RH et direction s’y connectent pour déposer, valider et suivre des demandes de formation, parcourir un catalogue en présentiel ou en e-learning illustré de photos, analyser budget et participation, préparer le plan de l’année suivante et suivre l’intégration des nouveaux arrivants. Interface claire bleu et rouge, cartes et tableaux de bord.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1558,7 +1559,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='chm'&&e.key==='Enter'&
 Object.assign(FORMS,{
 elq(fd){const id=String(fd.get('id')||''),c=ELC[id],m=ELM.find(x=>x.id===id);if(!c||!m)return;const R=c.q.map((q,i)=>fd.get('q'+i)==null?null:+fd.get('q'+i));if(R.some(x=>x==null)){ui.err=['Répondez aux 3 questions.'];return render()}
  ui.err=[];ui.elr=R;const ok=R.filter((a,i)=>a===c.q[i][2]).length,o=(S.elprog[U.code]=S.elprog[U.code]||{}),p=o[id]||{pct:0,score:null,d:today()};
- if(ok>=2){const first=p.pct<100;p.pct=100;p.score=Math.max(p.score||0,Math.round(ok/3*100));p.d=today();p.step=0;o[id]=p;if(first)S.notifs.unshift({i:'n'+Math.random().toString(36).slice(2,9),to:emp(U.code).mgr,txt:full(U.code)+' a validé le module « '+m.titre+' » ('+ok+'/3)',pg:'elan',d:today(),r:false,did:''})}else{p.pct=Math.max(p.pct,90);o[id]=p}
+ if(ok>=2){const first=p.pct<100;p.pct=100;p.score=Math.max(p.score||0,Math.round(ok/3*100));p.d=today();p.step=0;o[id]=p;if(first)S.notifs.unshift({i:'n'+Math.random().toString(36).slice(2,9),to:emp(U.code).mgr,txt:full(U.code)+' a validé le module « '+m.titre+' » ('+ok+'\u002f3)',pg:'elan',d:today(),r:false,did:''})}else{p.pct=Math.max(p.pct,90);o[id]=p}
  save();render();window.scrollTo(0,0);toast(ok>=2?'Module validé : '+ok+' bonnes réponses sur 3.':'Pas encore : relisez les écrans et réessayez.')},
 eprep(fd){const c=U.code,f=fd.getAll('for').map(String).concat(fd.get('autre')?[String(fd.get('autre'))]:[]).filter(Boolean);S.entPrep[c]={d:today(),fort:String(fd.get('fort')||'').trim(),app:String(fd.get('app')||'').trim(),sou:String(fd.get('sou')||''),for:[...new Set(f)]};
  S.notifs.unshift({i:'n'+Math.random().toString(36).slice(2,9),to:emp(c).mgr,txt:full(c)+' a préparé son entretien de parcours professionnel',pg:'ent',d:today(),r:false,did:''});save();render();toast('Préparation envoyée à votre manager.')},
