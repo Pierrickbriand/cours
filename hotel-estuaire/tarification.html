@@ -64,11 +64,11 @@ footer button{font-size:13px;padding:4px 14px}
 <nav class="etapes" id="etapes" aria-label="Avancement"></nav>
 <main id="principal"><div id="app"></div></main>
 <footer>
-<p>© 2026 Pierrick Briand – module pédagogique, tous droits réservés. Le scénario est fictif : l'hôtel, ses concurrents, leurs prix et leurs taux d'occupation sont inventés.</p>
+<p>© 2026 Pierrick Briand – module pédagogique, tous droits réservés. Le scénario est fictif : l'hôtel, ses concurrents, leurs prix et leurs taux d'occupation sont inventés.</p>
 <p id="pied-reset"></p>
 </footer>
 <script>
-/* Moteur du module de tarification (Hôtel de l'Estuaire, niveau bachelor), version 0.2.
+/* Moteur du module de tarification (Hôtel de l'Estuaire, niveau bachelor), version 0.3.
    Original : aucun texte, nom ni chiffre repris d'un autre simulateur. Déterministe. */
 var CFG = { chambres: 48, jours: 91, plafondMax: 0.97, fixes: 215000, coutVar: 22, commission: 0.17 };
 var DISPO = CFG.chambres * CFG.jours;
@@ -101,6 +101,35 @@ var TOURS = [
     evenement: "Une canicule fait fuir une partie des touristes : la demande touristique baisse de 20 %.", conc: conc([90, 190, 118], [0.88, 0.80, 0.85]) }
 ];
 
+/* Événement imprévu du dernier trimestre (tiré au sort par la classe) et niveaux de difficulté */
+var NIVEAUX = { D: { nom: "Découverte", k: 0.7, coach: 3, assistantM1: true, assistantM2: true },
+                S: { nom: "Standard", k: 1, coach: 3, assistantM1: false, assistantM2: true },
+                E: { nom: "Expert", k: 1.3, coach: 1, assistantM1: false, assistantM2: false } };
+var CRISES = [
+  { id: "reputation", nom: "Crise de réputation",
+    texte: "Une série d'avis négatifs fait chuter votre note sur les plateformes de réservation. Votre visibilité en ligne s'effondre et les touristes hésitent à réserver.",
+    effet: "Visibilité des plateformes en forte baisse, demande touristique en recul.", evt: { L: 0.9, A: 1, G: 1 }, ref: { L: 1, A: 1, G: 1 }, visMul: 0.35 },
+  { id: "salon", nom: "Salon professionnel imprévu",
+    texte: "Un salon professionnel s'ajoute au calendrier de la ville : voyageurs d'affaires et groupes réservent en masse. L'hôtel risque la saturation, et il faudra choisir qui accueillir.",
+    effet: "Demande des voyageurs d'affaires et des groupes en forte hausse.", evt: { L: 1, A: 1.5, G: 1.35 }, ref: { L: 1, A: 1, G: 1 }, visMul: 1 },
+  { id: "prix", nom: "Guerre des prix",
+    texte: "Un concurrent annonce des tarifs en baisse de 25 % sur tout le trimestre. Les touristes comparent et une partie des groupes négocie.",
+    effet: "Les touristes et les groupes trouvent moins cher ailleurs.", evt: { L: 1, A: 1, G: 1 }, ref: { L: 0.85, A: 1, G: 0.92 }, visMul: 1 }
+];
+/* tirage : un code de quatre caractères donne toujours le même événement */
+var ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function codeValide(c) { return /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/.test(String(c).trim().toUpperCase()); }
+function evenementDuCode(c) { c = String(c).trim().toUpperCase(); var n = 7; for (var i = 0; i < c.length; i++) n = (n * 37 + c.charCodeAt(i)) % 100003; return n % CRISES.length; }
+function tourEffectif(T, ev, niv) {
+  if (T.id !== "m2e" || ev === null || ev === undefined) return T;
+  var C = CRISES[ev], k = NIVEAUX[niv].k, g = function (m) { return Math.pow(m, k); };
+  var T2 = Object.assign({}, T);
+  T2.evt = { L: T.evt.L * g(C.evt.L), A: T.evt.A * g(C.evt.A), G: T.evt.G * g(C.evt.G) };
+  T2.ref = { L: T.ref.L * g(C.ref.L), A: T.ref.A * g(C.ref.A), G: T.ref.G * g(C.ref.G) };
+  T2.visMul = g(C.visMul); T2.crise = C;
+  return T2;
+}
+
 var DEPART = { pub: 89, ent: 110, remise: 20, plat: 60, sejour: 1, dm: 0 };
 
 function reponsePrix(q, e1, e2, seuil) {
@@ -112,7 +141,7 @@ function simuler(T, d, xPrec) {
   var x = d.plat / 100, r = d.remise / 100, s = d.sejour || 1, dm = (d.dm || 0) / 100;
   var pL = d.pub, pA = d.ent, pG = d.pub * (1 - r), pM = d.pub * (1 - dm);
   var dep = 1 - 0.3 * Math.max(0, xPrec - 0.4);
-  var vis = 1 + 0.5 * Math.sqrt(x);
+  var vis = 1 + 0.5 * Math.sqrt(x) * (T.visMul === undefined ? 1 : T.visMul);
   var cann = 1 - 0.4 * dm, fL = 1 - 0.03 * (s - 1), fA = 1 - 0.08 * (s - 1);
   var dem = {
     L: T.base.L * T.evt.L * vis * dep * cann * fL * Math.pow(T.ref.L / pL, 1.7),
@@ -159,17 +188,32 @@ function assistant(T, xPrec, voyant) {
   return { dec: bd, prevu: best };
 }
 
-var REF = { 1: { resultat: 370000, revpar: 102 }, 2: { resultat: 236000, revpar: 90 } };
+var REF1 = { resultat: 370000, revpar: 102 }, CACHE_REF = {};
+/* référence de la manche 2 : meilleur plan possible, événement imprévu connu, calculé une fois */
+function refManche2(ev, niv) {
+  var k = ev + "|" + niv; if (CACHE_REF[k]) return CACHE_REF[k];
+  var x = XDEP, cum = 0, rev = 0, n = 0;
+  TOURS.forEach(function (T0) {
+    if (T0.manche === 1) { var a = assistant(T0, x, true); x = a.prevu.x; }
+  });
+  TOURS.forEach(function (T0) {
+    if (T0.manche !== 2) return;
+    var T = tourEffectif(T0, ev, niv), a = assistant(T, x, true);
+    cum += a.prevu.resultat; rev += a.prevu.revpar; n++; x = a.prevu.x;
+  });
+  return (CACHE_REF[k] = { resultat: cum, revpar: rev / n });
+}
+function refDe(manche, ev, niv) { return manche === 1 ? REF1 : refManche2(ev, niv); }
 function justesse(res, prev) {
   var eo = Math.abs(prev.occ - res.occ * 100) / 20;
   var er = Math.abs(prev.res * 1000 - res.resultat) / 80000;
   return Math.max(0, 1 - (eo + er) / 2);
 }
 function bornes(v) { return Math.max(0, Math.min(1, v)); }
-function scoreManche(hist, manche) {
+function scoreManche(hist, manche, ev, niv) {
   var h = hist.filter(function (t) { return t.compte && t.manche === manche; });
   if (!h.length) return null;
-  var R = REF[manche];
+  var R = refDe(manche, ev, niv || "S");
   var cum = h.reduce(function (s, t) { return s + t.res.resultat; }, 0);
   var rev = h.reduce(function (s, t) { return s + t.res.revpar; }, 0) / h.length;
   var jus = h.reduce(function (s, t) { return s + justesse(t.res, t.prev); }, 0) / h.length;
@@ -177,8 +221,8 @@ function scoreManche(hist, manche) {
   var s1 = 45 * bornes(cum / R.resultat), s2 = 25 * bornes((rev - 55) / (R.revpar - 55)), s3 = 15 * jus, s4 = 15 * bornes(dir / 0.6);
   return { cumul: cum, revpar: rev, justesse: jus, direct: dir, pts: { resultat: s1, revpar: s2, prevision: s3, direct: s4 }, total: Math.round(s1 + s2 + s3 + s4) };
 }
-function scoreFinal(hist) {
-  var a = scoreManche(hist, 1), b = scoreManche(hist, 2);
+function scoreFinal(hist, ev, niv) {
+  var a = scoreManche(hist, 1, ev, niv), b = scoreManche(hist, 2, ev, niv);
   if (!b) return Object.assign({ m1: a, m2: null }, a);
   return { m1: a, m2: b, cumul: a.cumul + b.cumul, revpar: (a.revpar + b.revpar) / 2, justesse: (a.justesse + b.justesse) / 2, direct: (a.direct + b.direct) / 2,
     pts: { resultat: (a.pts.resultat + b.pts.resultat) / 2, revpar: (a.pts.revpar + b.pts.revpar) / 2, prevision: (a.pts.prevision + b.pts.prevision) / 2, direct: (a.pts.direct + b.pts.direct) / 2 },
@@ -186,17 +230,17 @@ function scoreFinal(hist) {
 }
 
 function controle(chaine) { var n = 0; for (var i = 0; i < chaine.length; i++) n = (n * 31 + chaine.charCodeAt(i)) % 9973; return ("0000" + n).slice(-4).slice(0, 2); }
-function fabriquerCode(classe, binome, sc) {
+function fabriquerCode(classe, binome, sc, niv) {
   var k = Math.round(sc.cumul / 1000) + 1000;
-  var corps = classe + ("0" + binome).slice(-2) + "-" + ("00" + sc.total).slice(-3) + "-" + ("0000" + k).slice(-4) + "-" + ("000" + Math.round(sc.revpar)).slice(-3);
+  var corps = classe + ("0" + binome).slice(-2) + (niv || "S") + "-" + ("00" + sc.total).slice(-3) + "-" + ("0000" + k).slice(-4) + "-" + ("000" + Math.round(sc.revpar)).slice(-3);
   return corps + "-" + controle(corps);
 }
 function lireCode(txt) {
-  var m = /^([AB])(\d{2})-(\d{3})-(\d{4})-(\d{3})-(\d{2})$/.exec(String(txt).trim().toUpperCase());
+  var m = /^([AB])(\d{2})([DSE])-(\d{3})-(\d{4})-(\d{3})-(\d{2})$/.exec(String(txt).trim().toUpperCase());
   if (!m) return null;
   var corps = txt.trim().toUpperCase().slice(0, -3);
-  if (controle(corps) !== m[6]) return null;
-  return { classe: m[1], binome: +m[2], score: +m[3], cumulK: +m[4] - 1000, revpar: +m[5] };
+  if (controle(corps) !== m[7]) return null;
+  return { classe: m[1], binome: +m[2], niveau: m[3], score: +m[4], cumulK: +m[5] - 1000, revpar: +m[6] };
 }
 
 
@@ -211,15 +255,18 @@ function $(id) { return document.getElementById(id); }
 var NOMS = { L: "Touristes", A: "Voyageurs d'affaires", G: "Groupes et séminaires" };
 
 /* ---------- état ---------- */
-function nouvelle() { return { phase: "accueil", classe: "A", binome: 1, q: 0, x: XDEP, dec: Object.assign({}, DEPART), prev: { occ: "", res: "" }, justif: "", diag: ["", "", "", ""], hist: [], coach: [] }; }
+function iaVide() { return { rep: "", dec: null, occ: "", res: "", note: "", indispo: false }; }
+function nouvelle() { return { phase: "accueil", classe: "A", binome: 1, q: 0, x: XDEP, dec: Object.assign({}, DEPART), prev: { occ: "", res: "" }, justif: "", diag: ["", "", "", ""], hist: [], coach: [], niveau: "S", code: "", ev: null, auto: false, criseVue: false, decAvant: null, finChrono: 0, ia: iaVide() }; }
 var S = nouvelle();
-var CLE = "vatel-tarification-v2";
+var CLE = "vatel-tarification-v3";
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }
 function charger() { try { var j = localStorage.getItem(CLE); return j ? JSON.parse(j) : null; } catch (e) { return null; } }
 var PLAFOND = function (s) { return 84 + 6.5 * (s - 1); };
 
 /* assistant : calcul mis en cache pour le tour en cours */
 var CACHE = {};
+function avecAssistant(T) { var N = NIVEAUX[S.niveau]; return (T.manche === 2 && N.assistantM2) || (T.manche < 2 && N.assistantM1); }
+function Teff() { return tourEffectif(TOURS[S.q], S.ev, S.niveau); }
 function assistantTour() { var T = TOURS[S.q], k = T.id + "|" + S.x; if (!CACHE[k]) CACHE[k] = assistant(T, S.x, false); return CACHE[k]; }
 function ecarts(d, a) {
   var n = { pub: "le tarif public", ent: "le tarif entreprises", remise: "la remise groupes", plat: "les plateformes", sejour: "la durée minimale", dm: "la dernière minute" }, l = [];
@@ -230,7 +277,7 @@ function ecarts(d, a) {
 /* ---------- coach à règles ---------- */
 function coachAvant(d, prev, T) {
   var q = [], c0 = T.conc[0].prix;
-  if (T.manche === 2) {
+  if (avecAssistant(T)) {
     var A = assistantTour(), ec = ecarts(d, A.dec);
     q.push(ec.length ? "Vous vous écartez de l'assistant sur : " + ec.join(", ") + ". Quelle information l'assistant n'avait-il pas ?" : "Vous suivez l'assistant à la lettre. Que dit l'événement du trimestre qui pourrait le mettre en défaut ?");
   }
@@ -249,7 +296,7 @@ function coachAvant(d, prev, T) {
   q.push("Quel chiffre, une fois les résultats connus, vous dirait que vous vous êtes trompés ?");
   q.push("Quelle clientèle voulez-vous remplir en priorité, et laquelle accepteriez-vous de laisser partir ?");
   var vus = {}, out = [];
-  q.forEach(function (t) { if (!vus[t] && out.length < 3) { vus[t] = 1; out.push(t); } });
+  q.forEach(function (t) { if (!vus[t] && out.length < NIVEAUX[S.niveau].coach) { vus[t] = 1; out.push(t); } });
   return out;
 }
 function coachApres(res, T, d, prev) {
@@ -269,9 +316,45 @@ function coachApres(res, T, d, prev) {
 function resumeIA(h, T) {
   var r = h.res, d = h.dec;
   return typo("Je dirige un hôtel de 48 chambres (scénario fictif). Trimestre : " + T.nom + ". Événement : " + T.evenement +
-    " Mes décisions : tarif public " + eur(d.pub) + ", tarif entreprises " + eur(d.ent) + ", remise groupes " + pct(d.remise) + ", part des plateformes " + pct(d.plat) + ", durée minimale de séjour " + d.sejour + " nuit(s), remise de dernière minute " + pct(d.dm) + "." +
+    (h.crise ? " Événement imprévu : " + CRISES.filter(function (c) { return c.id === h.crise; })[0].texte : "") + " Mes décisions : tarif public " + eur(d.pub) + ", tarif entreprises " + eur(d.ent) + ", remise groupes " + pct(d.remise) + ", part des plateformes " + pct(d.plat) + ", durée minimale de séjour " + d.sejour + " nuit(s), remise de dernière minute " + pct(d.dm) + "." +
     " Résultats : occupation " + pct(r.occ * 100) + ", prix moyen " + eur(r.prixMoyen) + ", RevPAR " + eur(r.revpar) + ", chiffre d'affaires " + eur(r.ca) + ", commissions " + eur(r.commission) + ", résultat " + eur(r.resultat) + "." +
     " Nuitées refusées : " + nb(r.refus) + ". Analyse mes choix de tarification, dis-moi ce que tu aurais fait différemment et pose-moi deux questions.");
+}
+
+/* ---------- IA générative : consigne, lecture de la réponse ---------- */
+var BORNES = { pub: [60, 220], ent: [70, 240], remise: [0, 35], plat: [0, 80], sejour: [1, 3], dm: [0, 40] };
+function borner(d) { var o = {}; Object.keys(BORNES).forEach(function (k) { var v = Math.round(+d[k]); if (isNaN(v)) v = DEPART[k]; o[k] = Math.max(BORNES[k][0], Math.min(BORNES[k][1], v)); }); return o; }
+function lireReponseIA(txt) {
+  var lignes = String(txt).split(/\n/).filter(function (l) { return /tarif\s+public/i.test(l) && /=|:/.test(l); });
+  var l = (lignes.length ? lignes[lignes.length - 1] : String(txt)).replace(/\*\*|`/g, "").replace(/\s+/g, " ");
+  function n(re) { var m = re.exec(l); return m ? parseFloat(m[1].replace(",", ".")) : NaN; }
+  var d = { pub: n(/tarif\s+public\D{0,6}?(\d+(?:[.,]\d+)?)/i), ent: n(/tarif\s+entreprises?\D{0,6}?(\d+(?:[.,]\d+)?)/i), remise: n(/remise\s+groupes?\D{0,6}?(\d+(?:[.,]\d+)?)/i),
+    plat: n(/plateformes?\D{0,6}?(\d+(?:[.,]\d+)?)/i), sejour: n(/s[ée]jour(?:\s+minimal)?\D{0,6}?(\d)/i), dm: n(/derni[èe]re\s+minute\D{0,6}?(\d+(?:[.,]\d+)?)/i) };
+  var ok = Object.keys(d).every(function (k) { return !isNaN(d[k]); });
+  if (!ok) return null;
+  return { dec: borner(d), occ: n(/occupation(?:\s+pr[ée]vue)?\D{0,6}?(\d+(?:[.,]\d+)?)/i), res: n(/r[ée]sultat(?:\s+pr[ée]vu)?\D{0,6}?(-?\d+(?:[.,]\d+)?)/i) };
+}
+function consigneIA() {
+  var T = TOURS[S.q], Te = Teff(), n = S.hist.length, h = n ? S.hist[n - 1] : null, d = S.dec;
+  var crise = T.id === "m2e" && S.criseVue && Te.crise ? " ÉVÉNEMENT IMPRÉVU, survenu après mes premières décisions : " + Te.crise.texte : "";
+  return "Tu es conseiller en revenue management hôtelier. C'est un jeu pédagogique avec un hôtel fictif : tu n'as aucune donnée réelle, raisonne à partir de ce que je te donne.\n\n" +
+    "Mon hôtel a 48 chambres. Charges fixes : " + nb(CFG.fixes) + " € par trimestre. Coût variable : " + CFG.coutVar + " € par nuitée vendue. Les plateformes prennent " + pct(CFG.commission * 100) + " de commission, apportent de la visibilité, mais créent une dépendance si leur part reste élevée. " +
+    "Trois clientèles : les touristes comparent les prix, les voyageurs d'affaires acceptent de payer plus jusqu'à un seuil, les groupes paient le tarif public moins ma remise. Quand l'hôtel est plein, on vend d'abord la clientèle la mieux payée. " +
+    "Une durée minimale de séjour remplit mieux l'hôtel mais écarte les voyageurs d'affaires. Une remise de dernière minute vend les chambres libres, mais détourne des touristes.\n\n" +
+    "Trimestre : " + T.nom + ". Situation : " + T.evenement + crise + "\n" +
+    "Prix de référence du marché : touristes " + Math.round(Te.ref.L) + " €, voyageurs d'affaires " + Math.round(Te.ref.A) + " €, groupes " + Math.round(Te.ref.G) + " €.\n" +
+    "Concurrents : " + T.conc.map(function (c) { return c.nom + " (prix moyen " + c.prix + " €, occupation " + Math.round(c.occ * 100) + " %)"; }).join(" ; ") + ".\n" +
+    (h ? "Trimestre précédent : occupation " + Math.round(h.res.occ * 100) + " %, RevPAR " + Math.round(h.res.revpar) + " €, résultat " + nb(h.res.resultat) + " €. Part des plateformes : " + Math.round(h.res.x * 100) + " %.\n" : "") +
+    "Mes décisions actuelles : tarif public " + d.pub + " €, tarif entreprises " + d.ent + " €, remise groupes " + d.remise + " %, plateformes " + d.plat + " %, séjour minimal " + d.sejour + " nuit(s), dernière minute " + d.dm + " %.\n\n" +
+    "Limites : tarif public 60 à 220 €, tarif entreprises 70 à 240 €, remise groupes 0 à 35 %, plateformes 0 à 80 %, séjour minimal 1 à 3 nuits, dernière minute 0 à 40 %.\n\n" +
+    "Propose-moi les six décisions du trimestre. Justifie en cinq lignes au plus, dis ce dont tu n'es pas sûr, puis termine par une dernière ligne exactement sous cette forme :\n" +
+    "tarif public=… ; tarif entreprises=… ; remise groupes=… ; plateformes=… ; séjour minimal=… ; dernière minute=… ; occupation prévue=… ; résultat prévu=… (en k€)";
+}
+function consigneDiag() {
+  var A = annee();
+  return "Je dirige un hôtel fictif de 48 chambres (jeu pédagogique). Voici l'année de l'ancienne direction (tarif public " + DEPART.pub + " €, entreprises " + DEPART.ent + " €, remise groupes " + DEPART.remise + " %, plateformes " + DEPART.plat + " %) :\n" +
+    A.map(function (a) { return a.T.court.replace("Essai", "Hiver") + " : occupation " + Math.round(a.r.occ * 100) + " %, prix moyen " + Math.round(a.r.prixMoyen) + " €, RevPAR " + Math.round(a.r.revpar) + " €, nuitées refusées " + a.r.refus + ", commissions " + nb(a.r.commission) + " €, résultat " + nb(a.r.resultat) + " €."; }).join("\n") +
+    "\nAnalyse ces chiffres : repère les trois principaux problèmes de tarification et propose une première décision à tester. Dis ce dont tu n'es pas sûr.";
 }
 
 /* ---------- vues ---------- */
@@ -279,11 +362,14 @@ function vueAccueil() {
   var opts = ""; for (var i = 1; i <= 20; i++) opts += '<option value="' + i + '"' + (S.binome === i ? " selected" : "") + ">Binôme n° " + i + "</option>";
   return '<h2 tabindex="-1">Bienvenue à l\'Hôtel de l\'Estuaire</h2>' +
     '<div class="carte"><p>En binôme, vous dirigez un hôtel de 48 chambres. Vous analysez d\'abord les chiffres de l\'ancienne direction, puis vous jouez deux manches de trois trimestres, après un tour d\'essai. Votre outil : le prix. Votre objectif : remplir au bon tarif, sans brader.</p>' +
-    '<p class="petit"><a href="Hotel-Estuaire-guide-utilisation-v2.pdf" target="_blank" rel="noopener">Guide d\'utilisation pas à pas (PDF, à imprimer)</a></p>' +
+    '<p class="petit"><a href="Hotel-Estuaire-guide-utilisation-v4.pdf" target="_blank" rel="noopener">Guide d\'utilisation pas à pas (PDF, à imprimer)</a></p>' +
     '<p class="petit">Aucun nom et aucun compte : votre binôme est repéré par une classe et un numéro. Rien ne quitte votre navigateur.</p>' +
     '<div class="champ"><label for="classe">Votre classe</label><select id="classe"><option value="A"' + (S.classe === "A" ? " selected" : "") + '>Classe A (9 h)</option><option value="B"' + (S.classe === "B" ? " selected" : "") + '>Classe B (10 h 45)</option></select></div>' +
     '<div class="champ"><label for="binome">Votre binôme</label><select id="binome">' + opts + '</select></div>' +
-    '<div class="boutons"><button id="commencer">Commencer</button></div></div>';
+    '<fieldset class="champ" style="border:1px solid #dadce0;border-radius:8px;padding:8px 12px"><legend><b>Votre niveau</b></legend>' +
+    Object.keys(NIVEAUX).map(function (k) { var N = NIVEAUX[k], d = { D: "le coach vous guide, l\'assistant vous aide dès la manche 1, l\'événement imprévu est plus doux", S: "le déroulement décrit dans la présentation", E: "une seule question du coach, pas d\'assistant, événement imprévu plus dur" }[k]; return '<div><label><input type="radio" name="niveau" value="' + k + '"' + (S.niveau === k ? " checked" : "") + '> ' + N.nom + '</label> <span class="petit">– ' + d + '</span></div>'; }).join("") + '</fieldset>' +
+    '<div class="champ"><label for="session">Code de la séance (affiché au tableau par votre formateur)</label><input type="text" id="session" maxlength="4" autocomplete="off" style="text-transform:uppercase;width:8em;font:inherit;padding:8px 10px;border:1px solid #80868b;border-radius:8px" value="' + esc(S.auto ? "" : S.code) + '"><div><label><input type="checkbox" id="sanscode"' + (S.auto ? " checked" : "") + '> Je n\'ai pas de code (tirage automatique)</label></div></div>' +
+    '<div class="boutons"><button id="commencer">Commencer</button></div><div id="msg"></div></div>';
 }
 function vueBriefing() {
   return '<h2 tabindex="-1">Votre hôtel et son marché</h2>' +
@@ -294,9 +380,9 @@ function vueBriefing() {
     '<h3>Six décisions par trimestre</h3><ul><li>le tarif public (touristes) ;</li><li>le tarif entreprises (voyageurs d\'affaires) ;</li><li>la remise accordée aux groupes ;</li><li>la part de vos chambres confiée aux plateformes, qui prennent ' + pct(CFG.commission * 100) + ' de commission mais apportent de la visibilité ;</li>' +
     '<li>la durée minimale de séjour : imposer plusieurs nuits évite les chambres vides entre deux séjours, mais écarte les clients de passage ;</li><li>la remise de dernière minute : elle vend les chambres libres la veille, mais incite certains touristes à attendre.</li></ul>' +
     '<h3>Quand l\'hôtel est plein</h3><p>Vous vendez d\'abord la clientèle la mieux payée. Le reste de la demande est refusé : c\'est du chiffre d\'affaires perdu.</p>' +
-    '<h3>Le déroulement</h3><p>Un diagnostic de l\'année passée, un tour d\'essai, une manche 1 de trois trimestres, puis une manche 2 de trois trimestres où un assistant de tarification vous propose des prix.</p>' +
+    '<h3>Le déroulement</h3><p>Un diagnostic de l\'année passée, un tour d\'essai, une manche 1 de trois trimestres, puis une manche 2 de trois trimestres où un assistant de tarification vous propose des prix. En manche 2, vous consultez aussi une IA générative et vous comparez ses conseils avec les vôtres. Attendez-vous à un événement imprévu avant la fin de la partie.</p>' +
     '<h3>Comment on gagne</h3><p>Le score sur 100 combine le résultat cumulé (45 points), le RevPAR moyen (25), la justesse de vos prévisions (15) et la part de ventes directes (15). Il est calculé pour chaque manche, puis on fait la moyenne.</p>' +
-    '<p class="petit"><a href="Hotel-Estuaire-guide-utilisation-v2.pdf" target="_blank" rel="noopener">Guide d\'utilisation pas à pas (PDF, à imprimer)</a></p>' +
+    '<p class="petit"><a href="Hotel-Estuaire-guide-utilisation-v4.pdf" target="_blank" rel="noopener">Guide d\'utilisation pas à pas (PDF, à imprimer)</a></p>' +
     '<div class="boutons"><button id="vers-diag">Commencer le diagnostic</button></div></div>';
 }
 function annee() { return TOURS.slice(0, 4).map(function (T) { return { T: T, r: simuler(T, DEPART, XDEP) }; }); }
@@ -317,6 +403,7 @@ function vueDiagnostic() {
     '<table><thead><tr><th>Trimestre</th><th class="n">Occupation</th><th class="n">Prix moyen</th><th class="n">RevPAR</th><th class="n">Nuitées refusées</th><th class="n">Commissions</th><th class="n">Résultat</th></tr></thead><tbody>' + lignes +
     '<tr><th>Année</th><th class="n"></th><th class="n"></th><th class="n"></th><th class="n">' + nb(tot.refus) + '</th><th class="n">' + eur(tot.comm) + '</th><th class="n">' + eur(tot.res) + "</th></tr></tbody></table>" +
     '<h3>Par clientèle, sur l\'année</h3><table><thead><tr><th>Clientèle</th><th class="n">Nuitées vendues</th><th class="n">Prix moyen</th><th class="n">Chiffre d\'affaires</th></tr></thead><tbody>' + ls + "</tbody></table></div>" +
+    '<div class="carte"><p><button class="second" id="copier-diag">Copier le tableau pour l\'IA</button> Demandez à une IA générative de lire ce tableau, puis comparez sa lecture avec vos réponses : qu\'a-t-elle repéré, qu\'a-t-elle manqué ?</p><div id="msg-diag"></div></div>' +
     '<div class="carte"><h3 style="margin-top:0">Vos réponses (25 caractères au moins chacune)</h3>' +
     Q.map(function (t, i) { return '<div class="champ"><label for="d' + i + '">' + (i + 1) + ". " + t + '</label><textarea id="d' + i + '" style="min-height:70px"></textarea></div>'; }).join("") +
     '<div class="boutons"><button id="vers-essai">Passer au tour d\'essai</button></div><div id="msg"></div></div>';
@@ -328,6 +415,19 @@ function vueConcurrents(T) {
 function champCurseur(id, lib, aide, min, max, val, unite) {
   return '<div class="champ"><label for="' + id + '">' + lib + '</label><div class="aide" id="' + id + '-aide">' + aide + '</div><div class="ligne-curseur"><input type="range" id="' + id + '-r" min="' + min + '" max="' + max + '" value="' + val + '" aria-describedby="' + id + '-aide" aria-label="' + lib + ' (curseur)"><input type="number" id="' + id + '" min="' + min + '" max="' + max + '" value="' + val + '"> <span>' + unite + "</span></div></div>";
 }
+function vueIA(T) {
+  var I = S.ia, dd = I.dec;
+  var lib = { pub: "Tarif public (€)", ent: "Tarif entreprises (€)", remise: "Remise groupes (%)", plat: "Plateformes (%)", sejour: "Séjour minimal (nuits)", dm: "Dernière minute (%)" };
+  var lu = dd ? '<h4>Décisions lues dans la réponse</h4><div class="ligne-curseur" style="flex-wrap:wrap;gap:10px">' + Object.keys(lib).map(function (k) { return '<label>' + lib[k] + '<br><input type="number" data-ia="' + k + '" value="' + dd[k] + '" min="' + BORNES[k][0] + '" max="' + BORNES[k][1] + '"></label>'; }).join("") + '</div>' +
+    '<div class="boutons"><button class="second" id="reprendre-ia">Reprendre ces décisions dans mon plan</button></div>' : "";
+  return '<div class="carte"><h3 style="margin-top:0">Consulter une IA générative</h3>' +
+    '<p>Utilisez l\'outil d\'IA de votre choix. Il ne voit pas le jeu : il raisonne à partir du texte que vous lui donnez, et peut se tromper. Ne collez aucune donnée personnelle.</p>' +
+    '<ol><li><button class="second" id="copier-consigne">Copier la consigne pour l\'IA</button> puis collez-la dans votre outil d\'IA.</li>' +
+    '<li>Collez ici la réponse de l\'IA : <textarea id="ia-rep" style="min-height:70px" aria-label="Réponse de l\'IA"></textarea> <button class="second" id="lire-ia">Lire ses décisions</button></li></ol>' +
+    '<div id="msg-ia"></div>' + lu +
+    '<div class="champ"><label for="ia-note">Ce que vous retenez de l\'IA et ce que vous écartez (30 caractères au moins)</label><textarea id="ia-note" style="min-height:60px"></textarea>' +
+    '<div><label><input type="checkbox" id="ia-indispo"' + (I.indispo ? " checked" : "") + '> L\'IA n\'est pas disponible pour nous</label></div></div></div>';
+}
 function vueAssistant(T) {
   var A = assistantTour(), d = A.dec;
   return '<div class="carte"><h3 style="margin-top:0">L\'assistant de tarification</h3><p class="petit">Modèle de calcul fondé sur l\'historique du marché : ce n\'est pas une IA générative. <b>Il ne connaît pas l\'événement du trimestre.</b> À vous de décider : suivre, corriger ou ignorer.</p>' +
@@ -338,10 +438,12 @@ function vueAssistant(T) {
 function vueTour() {
   var T = TOURS[S.q], d = S.dec, n = S.hist.length, dernier = n ? S.hist[n - 1] : null;
   var rappel = dernier ? '<div class="bandeau info">Trimestre précédent : occupation ' + pct(dernier.res.occ * 100) + ", RevPAR " + eur(dernier.res.revpar) + ", résultat " + eur(dernier.res.resultat) + ".</div>" : "";
-  return '<h2 tabindex="-1">' + T.nom + (T.compte ? "" : " (ne compte pas)") + "</h2>" +
+  var Te = Teff(), crise = T.id === "m2e" && S.criseVue && Te.crise;
+  var banniere = crise ? '<div class="bandeau attention" role="alert"><b>Événement imprévu : ' + Te.crise.nom + '.</b> ' + Te.crise.texte + ' <b id="chrono"></b></div>' : "";
+  return '<h2 tabindex="-1">' + T.nom + (T.compte ? "" : " (ne compte pas)") + "</h2>" + banniere +
     '<div class="carte"><h3 style="margin-top:0">Situation</h3><p>' + T.evenement + "</p>" + rappel +
-    '<p class="petit">Prix de référence du marché ce trimestre : touristes ' + eur(T.ref.L) + ", voyageurs d'affaires " + eur(T.ref.A) + ", groupes " + eur(T.ref.G) + ".</p>" + vueConcurrents(T) + "</div>" +
-    (T.manche === 2 ? vueAssistant(T) : "") +
+    '<p class="petit">Prix de référence du marché ce trimestre : touristes ' + eur(Te.ref.L) + ", voyageurs d'affaires " + eur(Te.ref.A) + ", groupes " + eur(Te.ref.G) + ".</p>" + vueConcurrents(T) + "</div>" +
+    (avecAssistant(T) ? vueAssistant(T) : "") + (T.manche === 2 ? vueIA(T) : "") +
     '<div class="carte"><h3 style="margin-top:0">Vos décisions</h3>' +
     champCurseur("pub", "Tarif public (touristes)", "Prix de la nuit pour les touristes.", 60, 220, d.pub, "€") +
     champCurseur("ent", "Tarif entreprises (voyageurs d'affaires)", "Prix de la nuit pour la clientèle d'affaires.", 70, 240, d.ent, "€") +
@@ -352,7 +454,14 @@ function vueTour() {
     '<div class="carte"><h3 style="margin-top:0">Vos prévisions</h3><div class="champ"><label for="p-occ">Taux d\'occupation prévu (en %)</label><input type="number" id="p-occ" min="0" max="100" value="' + esc(S.prev.occ) + '"></div>' +
     '<div class="champ"><label for="p-res">Résultat prévu du trimestre (en milliers d\'euros)</label><input type="number" id="p-res" min="-300" max="600" value="' + esc(S.prev.res) + '"></div>' +
     '<div class="champ"><label for="justif">Justifiez vos choix en quelques phrases (80 caractères au moins)</label><textarea id="justif"></textarea><div class="petit" id="compteur"></div></div>' +
-    '<div class="boutons"><button id="vers-coach">Demander l\'avis du coach</button></div><div id="msg"></div></div>';
+    '<div class="boutons"><button id="vers-coach">' + (crise ? "Valider mes décisions révisées" : "Demander l\'avis du coach") + '</button></div><div id="msg"></div></div>';
+}
+function vueCrise() {
+  var C = Teff().crise;
+  return '<h2 tabindex="-1">Événement imprévu</h2><div class="bandeau attention" role="alert"><b>' + C.nom + '</b></div>' +
+    '<div class="carte"><p>' + C.texte + '</p><p><b>Effet :</b> ' + C.effet + '</p>' +
+    '<p>Vos décisions du trimestre ne sont pas encore validées. Vous avez deux minutes pour les réviser, et vous pouvez corriger vos prévisions.</p>' +
+    '<div class="boutons"><button id="reviser">Réviser mes décisions</button></div></div>';
 }
 function vueCoach() {
   var T = TOURS[S.q], d = S.dec;
@@ -375,6 +484,15 @@ function vueResultats() {
     ass = '<div class="carte"><h3 style="margin-top:0">Vous et l\'assistant</h3><p>L\'assistant prévoyait ' + pct(h.assist.prevu.occ * 100) + " d'occupation et " + eur(h.assist.prevu.resultat) + " de résultat, sans connaître l'événement. Réel avec vos décisions : " + pct(r.occ * 100) + " et " + eur(r.resultat) + ".</p>" +
       "<p>Avec ses seules recommandations, vous auriez obtenu " + eur(h.assist.reel.resultat) + " de résultat. <b>" + mot + "</b></p></div>";
   }
+  if (h.iaReel) {
+    var di = r.resultat - h.iaReel.resultat;
+    ass += '<div class="carte"><h3 style="margin-top:0">Vous et l\'IA générative</h3><p>Les décisions de l\'IA, appliquées telles quelles, auraient donné ' + pct(h.iaReel.occ * 100) + " d'occupation et " + eur(h.iaReel.resultat) + " de résultat. <b>" + (di >= 0 ? "Votre plan a fait mieux de " + eur(di) + "." : "L\'IA aurait fait mieux de " + eur(-di) + ".") + "</b></p>" +
+      (h.assist ? "<p>Rappel : l'assistant de calcul seul aurait obtenu " + eur(h.assist.reel.resultat) + ".</p>" : "") + "</div>";
+  }
+  if (h.crise) {
+    var C = CRISES.filter(function (c) { return c.id === h.crise; })[0], dv = r.resultat - h.sansRevision;
+    ass += '<div class="carte"><h3 style="margin-top:0">Face à l\'événement imprévu : ' + C.nom.toLowerCase() + '</h3><p>Avec votre plan initial, sans révision, vous auriez obtenu ' + eur(h.sansRevision) + ' de résultat. Après révision : ' + eur(r.resultat) + '. <b>' + (dv >= 0 ? "Votre réaction a rapporté " + eur(dv) + "." : "Votre révision a coûté " + eur(-dv) + ".") + '</b></p></div>';
+  }
   return '<h2 tabindex="-1">Résultats : ' + T.nom + "</h2>" +
     '<div class="carte"><div class="grille">' + kpi("Taux d'occupation", pct(r.occ * 100)) + kpi("Prix moyen de la nuit", eur(r.prixMoyen)) + kpi("RevPAR (revenu par chambre disponible)", eur(r.revpar)) +
     kpi("Chiffre d'affaires", eur(r.ca)) + kpi("Commissions des plateformes", eur(r.commission)) + kpi("Résultat du trimestre", eur(r.resultat), r.resultat >= 0 ? "vert" : "rouge") + "</div>" +
@@ -386,26 +504,51 @@ function vueResultats() {
     '<div class="boutons"><button class="second" id="copier-ia">Copier le bilan pour un outil d\'IA</button><button id="suite">' + (fin ? "Voir mon bilan final" : (m1 ? "Terminer la manche 1" : "Trimestre suivant")) + '</button></div><div id="msg"></div></div>';
 }
 function vueManche2() {
-  var s1 = scoreManche(S.hist, 1);
-  return '<h2 tabindex="-1">Manche 1 terminée</h2><div class="carte"><div class="grille">' + kpi("Score provisoire sur 100", nb(s1.total), "vert") + kpi("Résultat cumulé", eur(s1.cumul), s1.cumul >= 0 ? "vert" : "rouge") + kpi("RevPAR moyen", eur(s1.revpar)) + "</div>" +
-    '<h3>Manche 2 : un assistant de tarification</h3><p>Pour les trois trimestres suivants, un assistant propose les six décisions et prévoit l\'occupation et le résultat. Il calcule à partir de l\'historique du marché.</p>' +
-    '<div class="bandeau attention"><b>Son angle mort :</b> il ne connaît pas l\'événement du trimestre. C\'est à vous de décider quand le suivre, quand le corriger et quand l\'ignorer.</div>' +
-    '<p>Après chaque trimestre, vous verrez ce que l\'assistant aurait obtenu seul.</p>' +
+  var s1 = scoreManche(S.hist, 1), N = NIVEAUX[S.niveau], corps;
+  if (S.niveau === "E") corps = '<h3>Manche 2 : sans assistant</h3><p>Pour les trois trimestres suivants, vous décidez seuls, avec une seule question du coach. Le marché a changé : de nouveaux événements vous attendent.</p>';
+  else if (S.niveau === "D") corps = '<h3>Manche 2 : l\'assistant continue</h3><p>Les trois trimestres suivants se jouent comme les précédents, avec l\'assistant à vos côtés. Il ne connaît toujours pas l\'événement du trimestre. Attendez-vous à un imprévu.</p>';
+  else corps = '<h3>Manche 2 : un assistant de tarification</h3><p>Pour les trois trimestres suivants, un assistant propose les six décisions et prévoit l\'occupation et le résultat. Il calcule à partir de l\'historique du marché.</p><div class="bandeau attention"><b>Son angle mort :</b> il ne connaît pas l\'événement du trimestre. C\'est à vous de décider quand le suivre, quand le corriger et quand l\'ignorer.</div><p>Après chaque trimestre, vous verrez ce que l\'assistant aurait obtenu seul.</p>';
+  return '<h2 tabindex="-1">Manche 1 terminée</h2><div class="carte"><div class="grille">' + kpi("Score provisoire sur 100", nb(s1.total), "vert") + kpi("Résultat cumulé", eur(s1.cumul), s1.cumul >= 0 ? "vert" : "rouge") + kpi("RevPAR moyen", eur(s1.revpar)) + "</div>" + corps +
+    '<div class="bandeau info"><b>Nouveau en manche 2 :</b> à chaque trimestre, vous pouvez consulter une IA générative (consigne toute prête, lecture de sa réponse) et vous décidez de ce que vous retenez.</div>' +
     '<div class="boutons"><button id="vers-m2">Commencer la manche 2</button></div></div>';
 }
+/* ---------- bilan : ce que le binôme a mal vu (calculé sur sa partie, rien ne sort du PC) ---------- */
+function pointsFaibles(hist, sc) {
+  var th = hist.filter(function (t) { return t.compte; }), euro = [], autre = [];
+  function pire(liste, cle) { return liste.reduce(function (m, t) { return !m || cle(t) > cle(m) ? t : m; }, null); }
+  var cr = th.filter(function (t) { return t.crise && t.sansRevision != null && t.res.resultat < t.sansRevision; }), t;
+  if ((t = pire(cr, function (x) { return x.sansRevision - x.res.resultat; }))) euro.push({ p: t.sansRevision - t.res.resultat, h: "Face à l'imprévu", x: t.nom + " : votre révision a coûté " + eur(t.sansRevision - t.res.resultat) + " par rapport à votre plan initial. Qu'avez-vous compris de l'événement, et qu'avez-vous changé à tort ?" });
+  var as = th.filter(function (t) { return t.assist && t.res.resultat < t.assist.reel.resultat; });
+  if ((t = pire(as, function (x) { return x.assist.reel.resultat - x.res.resultat; }))) euro.push({ p: t.assist.reel.resultat - t.res.resultat, h: "Face à l'assistant", x: t.nom + " : l'assistant seul aurait obtenu " + eur(t.assist.reel.resultat - t.res.resultat) + " de plus que vous. Quelle correction a fait perdre de l'argent ?" });
+  var ia = th.filter(function (t) { return t.iaReel && t.iaReel.resultat > t.res.resultat; });
+  if ((t = pire(ia, function (x) { return x.iaReel.resultat - x.res.resultat; }))) euro.push({ p: t.iaReel.resultat - t.res.resultat, h: "Face à l'IA générative", x: t.nom + " : les décisions de l'IA auraient rapporté " + eur(t.iaReel.resultat - t.res.resultat) + " de plus que votre plan. Qu'avez-vous écarté de son avis, et pourquoi ?" });
+  euro.sort(function (a, b) { return b.p - a.p; });
+  var ref = pire(th.filter(function (t) { return t.res.refus >= 100; }), function (x) { return x.res.refus; });
+  if (ref) autre.push({ h: "Hôtel plein", x: ref.nom + " : " + nb(ref.res.refus) + " nuitées demandées n'ont pas pu être vendues. Vous auriez pu relever le prix de la clientèle la moins rentable." });
+  var pv = pire(th, function (x) { return Math.abs(+x.prev.occ - x.res.occ * 100); });
+  if (pv && Math.abs(+pv.prev.occ - pv.res.occ * 100) >= 10) autre.push({ h: "Prévision", x: pv.nom + " : vous annonciez " + pct(+pv.prev.occ) + " d'occupation, le réel est de " + pct(pv.res.occ * 100) + ". Quelle information vous a manqué ?" });
+  if (sc && sc.direct < 0.5) autre.push({ h: "Dépendance aux plateformes", x: "Seulement " + pct(sc.direct * 100) + " de vos ventes étaient directes. Les commissions ont pris " + eur(th.reduce(function (s, t) { return s + t.res.commission; }, 0)) + " sur l'ensemble de la partie." });
+  var ng = pire(th.filter(function (t) { return t.res.resultat < 0; }), function (x) { return -x.res.resultat; });
+  if (ng) autre.push({ h: "Résultat négatif", x: ng.nom + " : " + eur(ng.res.resultat) + ". Les charges fixes ne sont pas couvertes. Quel levier restait inexploité ?" });
+  var tout = euro.concat(autre).slice(0, 3);
+  if (!tout.length) return '<div class="carte"><h3 style="margin-top:0">Ce que vous avez mal vu</h3><p>Aucun écart important sur cette partie : pas de trimestre où l\'assistant, l\'IA ou votre plan initial vous aient nettement battu, ni de prévision très éloignée du réel. Cherchez plutôt ce que vous auriez pu faire de mieux encore.</p></div>';
+  return '<div class="carte"><h3 style="margin-top:0">Ce que vous avez mal vu</h3><p class="petit">Les trois écarts les plus parlants de votre partie. Ce sont des pistes de lecture, pas un verdict.</p><ol class="coach">' + tout.map(function (o) { return "<li><b>" + o.h + ".</b> " + o.x + "</li>"; }).join("") + "</ol></div>";
+}
 function vueBilan() {
-  var sc = scoreFinal(S.hist), code = fabriquerCode(S.classe, S.binome, sc);
+  var sc = scoreFinal(S.hist, S.ev, S.niveau), code = fabriquerCode(S.classe, S.binome, sc, S.niveau), N = NIVEAUX[S.niveau];
   var lignes = S.hist.filter(function (t) { return t.compte; }).map(function (t) { return "<tr><td>" + t.nom + '</td><td class="n">' + pct(t.res.occ * 100) + '</td><td class="n">' + eur(t.res.revpar) + '</td><td class="n">' + eur(t.res.resultat) + "</td></tr>"; }).join("");
+  var iaGain = S.hist.filter(function (t) { return t.iaReel; }).reduce(function (s, t) { return s + t.iaReel.resultat - t.res.resultat; }, 0);
   var gain = S.hist.filter(function (t) { return t.assist; }).reduce(function (s, t) { return s + t.res.resultat - t.assist.reel.resultat; }, 0);
   S.code = code; sauver();
   return '<h2 tabindex="-1">Votre bilan final</h2>' +
     '<div class="carte"><div class="grille">' + kpi("Score final sur 100", nb(sc.total), "vert") + kpi("Manche 1", nb(sc.m1.total) + " / 100") + kpi("Manche 2", nb(sc.m2.total) + " / 100") + kpi("Résultat cumulé", eur(sc.cumul), sc.cumul >= 0 ? "vert" : "rouge") + kpi("RevPAR moyen", eur(sc.revpar)) + kpi("Part de ventes directes", pct(sc.direct * 100)) + "</div>" +
-    '<div class="bandeau info">Face à l\'assistant, vos corrections ont ' + (gain >= 0 ? "rapporté " : "coûté ") + eur(Math.abs(gain)) + " sur la manche 2.</div>" +
+    (S.hist.some(function (t) { return t.iaReel; }) ? '<div class="bandeau info">Sur la manche 2, les décisions de l\'IA appliquées telles quelles auraient ' + (iaGain >= 0 ? "rapporté " : "coûté ") + eur(Math.abs(iaGain)) + " " + (iaGain >= 0 ? "de plus" : "de moins") + " que vos plans sur " + S.hist.filter(function (t) { return t.iaReel; }).length + " trimestre(s).</div>" : "") +
+    (S.hist.some(function (t) { return t.assist; }) ? '<div class="bandeau info">Face à l\'assistant, vos corrections ont ' + (gain >= 0 ? "rapporté " : "coûté ") + eur(Math.abs(gain)) + ".</div>" : "") + '<p class="petit">Niveau joué : ' + N.nom + ".</p>" +
     '<table style="margin-top:12px"><thead><tr><th>Trimestre</th><th class="n">Occupation</th><th class="n">RevPAR</th><th class="n">Résultat</th></tr></thead><tbody>' + lignes + "</tbody></table>" +
     '<p class="petit">Détail des points (moyenne des deux manches) : résultat ' + nb(sc.pts.resultat) + " sur 45, RevPAR " + nb(sc.pts.revpar) + " sur 25, prévisions " + nb(sc.pts.prevision) + " sur 15, ventes directes " + nb(sc.pts.direct) + " sur 15.</p></div>" +
-    '<div class="carte"><h3 style="margin-top:0">Votre code résultat</h3><p>Donnez ce code à votre formateur : il le saisit pour établir le classement de la classe.</p><p><span class="code" id="code">' + code + '</span></p>' +
+    '<div class="carte"><h3 style="margin-top:0">Votre code résultat</h3><p>Donnez ce code à votre formateur : il le saisit pour établir le classement de la classe, par niveau.</p><p><span class="code" id="code">' + code + '</span></p>' +
     '<div class="boutons"><button id="copier-code">Copier le code</button></div><div id="msg"></div></div>' +
-    '<div class="carte"><h3 style="margin-top:0">Pour le débrief</h3><ol class="coach"><li>Quand votre hôtel était plein, qui avez-vous laissé de côté, et était-ce le bon choix ?</li><li>Dans la manche 2, sur quels trimestres avez-vous corrigé l\'assistant, et cela vous a-t-il rapporté ?</li><li>Quelles données un outil d\'IA générative lit-il plus vite que vous, et lesquelles gardez-vous pour votre jugement ?</li></ol></div>';
+    pointsFaibles(S.hist, sc) + '<div class="carte"><h3 style="margin-top:0">Pour le débrief</h3><ol class="coach"><li>Quand votre hôtel était plein, qui avez-vous laissé de côté, et était-ce le bon choix ?</li><li>Dans la manche 2, sur quels trimestres avez-vous corrigé l\'assistant, et cela vous a-t-il rapporté ?</li><li>Qu\'a lu l\'IA correctement, qu\'a-t-elle inventé, et qu\'avez-vous gardé de son avis ?</li><li>Quelles décisions confiez-vous à un outil de calcul ou à une IA, et lesquelles gardez-vous pour votre jugement ?</li></ol></div>';
 }
 
 /* ---------- rendu ---------- */
@@ -416,14 +559,34 @@ function etapes() {
   $("equipe").textContent = S.phase === "accueil" ? "" : "Classe " + S.classe + " – binôme n° " + S.binome;
 }
 function rendre() {
-  var v = { accueil: vueAccueil, briefing: vueBriefing, diagnostic: vueDiagnostic, tour: vueTour, coach: vueCoach, resultats: vueResultats, manche2: vueManche2, bilan: vueBilan }[S.phase]();
+  var v = { accueil: vueAccueil, briefing: vueBriefing, diagnostic: vueDiagnostic, tour: vueTour, crise: vueCrise, coach: vueCoach, resultats: vueResultats, manche2: vueManche2, bilan: vueBilan }[S.phase]();
   $("app").innerHTML = typo(v);
-  etapes(); lier();
+  if (window.CH) { clearInterval(window.CH); window.CH = 0; }
+  etapes(); lier(); chrono();
   var h = document.querySelector("#app h2"); if (h) h.focus();
   window.scrollTo(0, 0);
 }
+function chrono() {
+  var e = $("chrono"); if (!e || !S.finChrono) return;
+  function maj() { var r = Math.max(0, Math.round((S.finChrono - Date.now()) / 1000)); e.textContent = typo(r > 0 ? "Il vous reste " + Math.floor(r / 60) + ":" + ("0" + (r % 60)).slice(-2) + "." : "Temps écoulé : validez vos décisions."); }
+  maj(); window.CH = setInterval(maj, 1000);
+}
+function valider() {
+  var T0 = TOURS[S.q], T = Teff();
+  if (T0.id === "m2e" && !S.criseVue) { S.decAvant = Object.assign({}, S.dec); S.criseVue = true; return aller("crise"); }
+  var res = simuler(T, S.dec, S.x), e = { id: T0.id, nom: T0.nom, manche: T0.manche, compte: T0.compte, dec: Object.assign({}, S.dec), prev: { occ: +S.prev.occ, res: +S.prev.res }, justif: S.justif, res: res };
+  if (avecAssistant(T0)) { var A = assistantTour(); e.assist = { dec: A.dec, prevu: { occ: A.prevu.occ, resultat: A.prevu.resultat }, reel: simuler(T, A.dec, S.x) }; }
+  if (T0.manche === 2) { e.ia = { note: S.ia.note, indispo: S.ia.indispo, lu: !!S.ia.dec }; if (S.ia.dec) e.iaReel = simuler(T, borner(S.ia.dec), S.x); }
+  if (T.crise) { e.crise = T.crise.id; e.sansRevision = simuler(T, S.decAvant, S.x).resultat; }
+  S.hist.push(e); S.x = res.x; aller("resultats");
+}
 function aller(p) { S.phase = p; sauver(); rendre(); }
 function msg(t, cls) { var m = $("msg"); if (m) m.innerHTML = '<div class="bandeau ' + (cls || "erreur") + '" role="alert">' + typo(esc(t)) + "</div>"; }
+function copierVers(texte, id, ok) {
+  function aff(t, c) { $(id).innerHTML = '<div class="bandeau ' + c + '" role="alert">' + typo(esc(t)) + "</div>"; }
+  function repli() { var a = document.createElement("textarea"); a.value = texte; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); aff(ok, "ok"); } catch (e) { aff("La copie a échoué.", "erreur"); } a.remove(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { aff(ok, "ok"); }, repli); else repli();
+}
 function copier(texte, ok) {
   function fin() { msg(ok, "ok"); }
   function repli() { var t = document.createElement("textarea"); t.value = texte; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); fin(); } catch (e) { msg("La copie a échoué : sélectionnez le texte et copiez-le à la main."); } t.remove(); }
@@ -431,10 +594,19 @@ function copier(texte, ok) {
 }
 function lier() {
   var b;
-  if ((b = $("commencer"))) b.onclick = function () { S.classe = $("classe").value; S.binome = +$("binome").value; aller("briefing"); };
+  if ((b = $("commencer"))) b.onclick = function () {
+    S.classe = $("classe").value; S.binome = +$("binome").value;
+    var r = document.querySelector('input[name="niveau"]:checked'); S.niveau = r ? r.value : "S";
+    var c = $("session").value.trim().toUpperCase();
+    if ($("sanscode").checked) { S.code = "AUTO"; S.ev = (S.binome + (S.classe === "B" ? 1 : 0)) % CRISES.length; S.auto = true; }
+    else if (codeValide(c)) { S.code = c; S.ev = evenementDuCode(c); S.auto = false; }
+    else return msg("Saisissez le code de la séance (4 caractères) affiché au tableau, ou cochez « Je n'ai pas de code ».");
+    aller("briefing");
+  };
   if ((b = $("vers-diag"))) b.onclick = function () { aller("diagnostic"); };
   if (S.phase === "diagnostic") {
     for (var i = 0; i < 4; i++) (function (i) { var t = $("d" + i); t.value = S.diag[i] || ""; t.oninput = function () { S.diag[i] = t.value; sauver(); }; })(i);
+    $("copier-diag").onclick = function () { copierVers(consigneDiag(), "msg-diag", "Tableau copié : collez-le dans votre outil d'IA."); };
     $("vers-essai").onclick = function () {
       for (var j = 0; j < 4; j++) if ((S.diag[j] || "").trim().length < 25) return msg("Répondez à chacune des quatre questions (25 caractères au moins).");
       aller("tour");
@@ -458,25 +630,44 @@ function lier() {
     $("justif").oninput = function () { S.justif = this.value; compte(); sauver(); };
     $("p-occ").oninput = function () { S.prev.occ = this.value; sauver(); };
     $("p-res").oninput = function () { S.prev.res = this.value; sauver(); };
+    if ($("ia-rep")) {
+      function mIA(t, c) { $("msg-ia").innerHTML = '<div class="bandeau ' + (c || "erreur") + '" role="alert">' + typo(esc(t)) + "</div>"; }
+      $("ia-rep").value = S.ia.rep; $("ia-note").value = S.ia.note;
+      $("ia-rep").oninput = function () { S.ia.rep = this.value; sauver(); };
+      $("ia-note").oninput = function () { S.ia.note = this.value; sauver(); };
+      $("ia-indispo").onchange = function () { S.ia.indispo = this.checked; sauver(); };
+      $("copier-consigne").onclick = function () {
+        var t = consigneIA();
+        function fin() { mIA("Consigne copiée : collez-la dans votre outil d'IA.", "ok"); }
+        function repli() { var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); fin(); } catch (e) { mIA("La copie a échoué."); } a.remove(); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fin, repli); else repli();
+      };
+      $("lire-ia").onclick = function () {
+        var r = lireReponseIA(S.ia.rep);
+        if (!r) return mIA("Je n'ai pas trouvé la ligne finale « tarif public=… ; … ». Demandez à l'IA de la rajouter, ou saisissez les décisions vous-mêmes.");
+        S.ia.dec = r.dec; S.ia.occ = isNaN(r.occ) ? "" : Math.round(r.occ); S.ia.res = isNaN(r.res) ? "" : Math.round(r.res); sauver(); rendre();
+      };
+      Array.prototype.forEach.call(document.querySelectorAll("[data-ia]"), function (i) { i.oninput = function () { S.ia.dec[i.getAttribute("data-ia")] = +i.value; sauver(); }; });
+      if ((b = $("reprendre-ia"))) b.onclick = function () { S.dec = borner(S.ia.dec); if (S.ia.occ !== "") S.prev.occ = S.ia.occ; if (S.ia.res !== "") S.prev.res = S.ia.res; sauver(); rendre(); };
+    }
     $("vers-coach").onclick = function () {
       if (S.justif.trim().length < 80) return msg("Justifiez vos choix : 80 caractères au moins.");
       if (S.prev.occ === "" || S.prev.res === "" || +S.prev.occ < 0 || +S.prev.occ > 100) return msg("Renseignez un taux d'occupation prévu (de 0 à 100 %) et un résultat prévu.");
+      if (T.manche === 2 && !S.ia.indispo && S.ia.note.trim().length < 30) return msg("Notez ce que vous retenez de l'IA (30 caractères au moins), ou cochez « L'IA n'est pas disponible pour nous ».");
+      if (T.id === "m2e" && S.criseVue) return valider();
       S.coach = coachAvant(S.dec, S.prev, T); aller("coach");
     };
   }
   if ((b = $("modifier"))) b.onclick = function () { aller("tour"); };
-  if ((b = $("valider"))) b.onclick = function () {
-    var T = TOURS[S.q], res = simuler(T, S.dec, S.x), e = { id: T.id, nom: T.nom, manche: T.manche, compte: T.compte, dec: Object.assign({}, S.dec), prev: { occ: +S.prev.occ, res: +S.prev.res }, justif: S.justif, res: res };
-    if (T.manche === 2) { var A = assistantTour(); e.assist = { dec: A.dec, prevu: { occ: A.prevu.occ, resultat: A.prevu.resultat }, reel: simuler(T, A.dec, S.x) }; }
-    S.hist.push(e); S.x = res.x; aller("resultats");
-  };
+  if ((b = $("valider"))) b.onclick = valider;
+  if ((b = $("reviser"))) b.onclick = function () { S.finChrono = Date.now() + 120000; aller("tour"); };
   if ((b = $("copier-ia"))) b.onclick = function () { copier(resumeIA(S.hist[S.hist.length - 1], TOURS[S.q]), "Bilan copié : collez-le dans votre outil d'IA."); };
   if ((b = $("suite"))) b.onclick = function () {
     if (S.q === TOURS.length - 1) return aller("bilan");
     if (S.q === 3) return aller("manche2");
-    S.q++; S.justif = ""; S.prev = { occ: "", res: "" }; aller("tour");
+    S.q++; S.justif = ""; S.prev = { occ: "", res: "" }; S.ia = iaVide(); aller("tour");
   };
-  if ((b = $("vers-m2"))) b.onclick = function () { S.q = 4; S.justif = ""; S.prev = { occ: "", res: "" }; aller("tour"); };
+  if ((b = $("vers-m2"))) b.onclick = function () { S.q = 4; S.justif = ""; S.prev = { occ: "", res: "" }; S.ia = iaVide(); aller("tour"); };
   if ((b = $("copier-code"))) b.onclick = function () { copier(S.code, "Code copié."); };
 }
 function pied() {
@@ -485,7 +676,7 @@ function pied() {
   b.onclick = function () { if (!armé) { armé = true; b.textContent = "Confirmer : tout effacer"; return; } S = nouvelle(); sauver(); rendre(); b.textContent = "Recommencer une partie"; armé = false; };
 }
 var sauve = charger();
-if (sauve && sauve.hist && sauve.diag) S = sauve;
+if (sauve && sauve.hist && sauve.diag && sauve.niveau) S = sauve;
 pied(); rendre();
 </script>
 </body>
