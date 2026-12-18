@@ -333,7 +333,7 @@ test("référencement : le cours de démonstration reste ouvert mais hors des mo
 });
 
 test("Hôtel de l'Estuaire : trois fichiers ouverts sans jeton, hors des moteurs, sans ouvrir les cours", async () => {
-  for (const p of ["/hotel-estuaire/tarification.html", "/hotel-estuaire/animateur.html", "/hotel-estuaire/Hotel-Estuaire-guide-utilisation-v5.pdf"]) {
+  for (const p of ["/hotel-estuaire/tarification.html", "/hotel-estuaire/animateur.html", "/hotel-estuaire/Hotel-Estuaire-guide-utilisation-v6.pdf"]) {
     const res = await get(p);
     assert.equal(res.status, 200, p);
     assert.equal(res.headers.get("X-Robots-Tag"), "noindex, nofollow", p);
