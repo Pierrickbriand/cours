@@ -14,13 +14,16 @@ const PUBLIC_PATHS = new Set([
   // Page « L'Atelier du formateur » (5 décembre 2026) : récit public, aucune donnée.
   "/atelier-du-formateur", "/atelier-du-formateur.html",
   "/decouvrir-un-cours-interactif", "/hyperform", "/total-ment-forme",
+  // Simulation de l'Hôtel de l'Estuaire (18 décembre 2026) : deux pages autonomes, accès libre, hors moteurs de recherche.
+  "/hotel-estuaire",
   "/realisations-etudiantes", "/realisations-etudiantes.html",
   "/robots.txt", "/sitemap.xml", "/presentation-pierrick-briand.pdf",
 ]);
 // Ressources du site public (images, polices) et pages des formations : deux dossiers, jamais un cours.
 // Cours de démonstration (5 décembre 2026) : ouvert sans connexion, il n'envoie rien à l'Atelier. Un seul dossier, nommé en entier.
 // « /methode/ » (6 décembre 2026) : pages publiques de récit, aucune donnée.
-const PUBLIC_PREFIXES = ["/assets/", "/formations/", "/decouvrir-un-cours-interactif/", "/methode/", "/hyperform/", "/total-ment-forme/"];
+const PUBLIC_PREFIXES = ["/assets/", "/formations/", "/decouvrir-un-cours-interactif/", "/methode/", "/hyperform/", "/total-ment-forme/", "/hotel-estuaire/"];
+const ESTUAIRE = "/hotel-estuaire";
 const DEMO = "/decouvrir-un-cours-interactif";
 const isPublic = (path) => PUBLIC_PATHS.has(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 // Page de signature des devis (/signer/) : publique, sans jeton de cours. Liste fermée de fichiers,
@@ -184,6 +187,12 @@ export default {
       if (path === DEMO || path.startsWith(DEMO + "/")) {
         const headers = new Headers(res.headers);
         headers.set("X-Robots-Tag", "noindex, follow");
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+      }
+      // Hôtel de l'Estuaire : ouvert à qui connaît l'adresse, mais jamais référencé.
+      if (path === ESTUAIRE || path.startsWith(ESTUAIRE + "/")) {
+        const headers = new Headers(res.headers);
+        headers.set("X-Robots-Tag", "noindex, nofollow");
         return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
       }
       return res;
