@@ -362,7 +362,7 @@ function vueAccueil() {
   var opts = ""; for (var i = 1; i <= 20; i++) opts += '<option value="' + i + '"' + (S.binome === i ? " selected" : "") + ">Binôme n° " + i + "</option>";
   return '<h2 tabindex="-1">Bienvenue à l\'Hôtel de l\'Estuaire</h2>' +
     '<div class="carte"><p>En binôme, vous dirigez un hôtel de 48 chambres. Vous analysez d\'abord les chiffres de l\'ancienne direction, puis vous jouez deux manches de trois trimestres, après un tour d\'essai. Votre outil : le prix. Votre objectif : remplir au bon tarif, sans brader.</p>' +
-    '<p class="petit"><a href="Hotel-Estuaire-guide-utilisation-v4.pdf" target="_blank" rel="noopener">Guide d\'utilisation pas à pas (PDF, à imprimer)</a></p>' +
+    '<p class="petit"><a href="Hotel-Estuaire-guide-utilisation-v5.pdf" target="_blank" rel="noopener">Guide d\'utilisation pas à pas (PDF, à imprimer)</a></p>' +
     '<p class="petit">Aucun nom et aucun compte : votre binôme est repéré par une classe et un numéro. Rien ne quitte votre navigateur.</p>' +
     '<div class="champ"><label for="classe">Votre classe</label><select id="classe"><option value="A"' + (S.classe === "A" ? " selected" : "") + '>Classe A (9 h)</option><option value="B"' + (S.classe === "B" ? " selected" : "") + '>Classe B (10 h 45)</option></select></div>' +
     '<div class="champ"><label for="binome">Votre binôme</label><select id="binome">' + opts + '</select></div>' +
@@ -382,7 +382,7 @@ function vueBriefing() {
     '<h3>Quand l\'hôtel est plein</h3><p>Vous vendez d\'abord la clientèle la mieux payée. Le reste de la demande est refusé : c\'est du chiffre d\'affaires perdu.</p>' +
     '<h3>Le déroulement</h3><p>Un diagnostic de l\'année passée, un tour d\'essai, une manche 1 de trois trimestres, puis une manche 2 de trois trimestres où un assistant de tarification vous propose des prix. En manche 2, vous consultez aussi une IA générative et vous comparez ses conseils avec les vôtres. Attendez-vous à un événement imprévu avant la fin de la partie.</p>' +
     '<h3>Comment on gagne</h3><p>Le score sur 100 combine le résultat cumulé (45 points), le RevPAR moyen (25), la justesse de vos prévisions (15) et la part de ventes directes (15). Il est calculé pour chaque manche, puis on fait la moyenne.</p>' +
-    '<p class="petit"><a href="Hotel-Estuaire-guide-utilisation-v4.pdf" target="_blank" rel="noopener">Guide d\'utilisation pas à pas (PDF, à imprimer)</a></p>' +
+    '<p class="petit"><a href="Hotel-Estuaire-guide-utilisation-v5.pdf" target="_blank" rel="noopener">Guide d\'utilisation pas à pas (PDF, à imprimer)</a></p>' +
     '<div class="boutons"><button id="vers-diag">Commencer le diagnostic</button></div></div>';
 }
 function annee() { return TOURS.slice(0, 4).map(function (T) { return { T: T, r: simuler(T, DEPART, XDEP) }; }); }
