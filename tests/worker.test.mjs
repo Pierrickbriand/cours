@@ -332,19 +332,13 @@ test("référencement : le cours de démonstration reste ouvert mais hors des mo
   }
 });
 
-test("Hôtel de l'Estuaire : tarification et guide ouverts sans jeton, hors des moteurs, sans ouvrir les cours ni l'animateur", async () => {
-  for (const p of ["/hotel-estuaire/tarification.html", "/hotel-estuaire/Hotel-Estuaire-guide-utilisation-v4.pdf"]) {
+test("Hôtel de l'Estuaire : trois fichiers ouverts sans jeton, hors des moteurs, sans ouvrir les cours", async () => {
+  for (const p of ["/hotel-estuaire/tarification.html", "/hotel-estuaire/animateur.html", "/hotel-estuaire/Hotel-Estuaire-guide-utilisation-v4.pdf"]) {
     const res = await get(p);
     assert.equal(res.status, 200, p);
     assert.equal(res.headers.get("X-Robots-Tag"), "noindex, nofollow", p);
   }
-  for (const p of ["/hotel-estuaire/../iag-vatel/index.html", "/hotel-estuaire/..%2Fiag-vatel/index.html", "/hotel-estuairex/index.html", "/hotel-estuaire-animateur/", "/hotel-estuaire-animateur/index.html", "/hotel-estuaire-vatel/index.html", "/iag-vatel/index.html"]) {
+  for (const p of ["/hotel-estuaire/../iag-vatel/index.html", "/hotel-estuaire/..%2Fiag-vatel/index.html", "/hotel-estuairex/index.html", "/hotel-estuaire-vatel/index.html", "/hotel-estuaire-animateur/index.html", "/iag-vatel/index.html"]) {
     assert.equal(await leaked(await get(p)), false, p);
   }
-});
-
-test("Hôtel de l'Estuaire : la page animateur exige un jeton dont le périmètre la cite", async () => {
-  assert.equal((await get("/hotel-estuaire-animateur/")).status, 401);
-  assert.equal((await get("/hotel-estuaire-animateur/", mint(valid(["iag-vatel"])))).status, 403);
-  assert.equal((await get("/hotel-estuaire-animateur/", mint(valid(["hotel-estuaire-animateur"])))).status, 200);
 });
