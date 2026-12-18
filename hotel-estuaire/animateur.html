@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hôtel de l'Estuaire – classement de la classe (animateur)</title>
+<style>
+:root{--texte:#202124;--gris:#5f6368;--ligne:#dadce0;--calme:#f8f9fa;--accent:#1558b0;--accent-clair:#e8f0fe;--ok:#146c2e;--alerte:#b3261e;--alerte-clair:#fce8e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.5;color:var(--texte);background:#fff}
+.evitement{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 14px}
+.evitement:focus{left:8px;top:8px}
+header{border-bottom:1px solid var(--ligne);padding:14px 24px}
+header h1{font-size:20px;margin:0;font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:24px}
+.carte{border:1px solid var(--ligne);border-radius:12px;padding:16px 20px;margin-bottom:16px}
+label{font-weight:600}
+input[type=text],select{font:inherit;border:1px solid #80868b;border-radius:8px;padding:8px 10px}
+input[type=text]{width:290px;font-family:ui-monospace,Consolas,monospace}
+button{font:inherit;font-weight:600;border-radius:999px;padding:9px 20px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.second{background:#fff;color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ligne)}
+th{background:var(--calme)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.podium td{font-weight:600;background:var(--accent-clair)}
+.petit{font-size:14px;color:var(--gris)}
+.erreur{color:var(--alerte);font-weight:600}
+.ligne{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+footer{max-width:1000px;margin:0 auto;padding:8px 24px 32px;font-size:13px;color:var(--gris)}
+</style>
+</head>
+<body>
+<a class="evitement" href="#principal">Aller au contenu</a>
+<header><h1>Classement de la classe – page animateur</h1></header>
+<main id="principal">
+<div class="carte">
+<h2 style="margin-top:0;font-size:20px">Tirage de l'événement imprévu</h2>
+<p>Tirez l'événement devant la classe, puis projetez le code : chaque binôme le saisit à l'accueil du module. Le contenu de l'événement reste caché aux étudiants jusqu'au dernier trimestre.</p>
+<div class="ligne"><div><label for="tclasse">Classe</label><br><select id="tclasse"><option value="A">Classe A</option><option value="B">Classe B</option></select></div>
+<button id="tirer">Tirer l'événement</button><button class="second" id="voir">Voir l'événement (animateur)</button></div>
+<p id="tirage" style="font-size:44px;font-weight:700;letter-spacing:.15em;font-family:ui-monospace,Consolas,monospace;margin:12px 0 4px" aria-live="polite"></p>
+<p id="evt" class="petit"></p>
+</div>
+<div class="carte">
+<p>Saisissez un code résultat à la fois, tel que le lit chaque binôme. Un code déjà saisi pour le même binôme remplace le précédent.</p>
+<div class="ligne"><div><label for="code">Code résultat</label><br><input type="text" id="code" autocomplete="off" placeholder="A07S-057-1099-085-93"></div>
+<button id="ajouter">Ajouter</button>
+<div><label for="filtre">Afficher</label><br><select id="filtre"><option value="">Les deux classes</option><option value="A">Classe A</option><option value="B">Classe B</option></select></div>
+<button class="second" id="vider">Vider la liste</button></div>
+<p id="msg" role="status" class="petit"></p>
+</div>
+<div class="carte"><h2 style="margin-top:0;font-size:20px">Classement</h2><div id="tableau"></div>
+<p class="petit">Un classement par niveau (Découverte, Standard, Expert) : les scores ne se comparent qu'au sein d'un même niveau. Tri : score décroissant, puis résultat cumulé. Un code n'est vérifié que par une clé de contrôle simple : il protège des fautes de frappe, pas de la triche.</p></div>
+</main>
+<footer>© 2026 Pierrick Briand – module pédagogique, tous droits réservés. Aucune donnée n'est envoyée : la liste reste dans ce navigateur.</footer>
+<script>
+/* Moteur du module de tarification (Hôtel de l'Estuaire, niveau bachelor), version 0.3.
+   Original : aucun texte, nom ni chiffre repris d'un autre simulateur. Déterministe. */
+var CFG = { chambres: 48, jours: 91, plafondMax: 0.97, fixes: 215000, coutVar: 22, commission: 0.17 };
+var DISPO = CFG.chambres * CFG.jours;
+var XDEP = 0.6; /* part des plateformes de l'ancienne direction */
+
+var CONC_STD = ["Étape Express", "La Maison Corail", "Locations entre particuliers"];
+function conc(p, o) { return CONC_STD.map(function (n, i) { return { nom: n, prix: p[i], occ: o[i] }; }); }
+
+var TOURS = [
+  { id: "essai", manche: 0, compte: false, nom: "Tour d'essai – hiver", court: "Essai",
+    base: { L: 450, A: 750, G: 200 }, ref: { L: 90, A: 118, G: 78 }, evt: { L: 1, A: 1, G: 1 },
+    evenement: "Rien de particulier : c'est un tour pour prendre vos marques. Il ne compte pas dans le classement.", conc: conc([72, 150, 80], [0.74, 0.45, 0.40]) },
+  { id: "t1", manche: 1, compte: true, nom: "Printemps", court: "Printemps",
+    base: { L: 1300, A: 1000, G: 450 }, ref: { L: 105, A: 122, G: 82 }, evt: { L: 1, A: 1.25, G: 1 },
+    evenement: "Un salon nautique se tient en ville : la demande des voyageurs d'affaires augmente de 25 %.", conc: conc([79, 165, 95], [0.84, 0.62, 0.58]) },
+  { id: "t2", manche: 1, compte: true, nom: "Été", court: "Été",
+    base: { L: 2300, A: 450, G: 150 }, ref: { L: 125, A: 122, G: 90 }, evt: { L: 1.1, A: 1, G: 1 },
+    evenement: "Un festival anime le centre-ville : la demande des touristes augmente de 10 % et les concurrents relèvent leurs prix.", conc: conc([89, 185, 120], [0.95, 0.88, 0.90]) },
+  { id: "t3", manche: 1, compte: true, nom: "Automne", court: "Automne",
+    base: { L: 850, A: 1150, G: 750 }, ref: { L: 98, A: 125, G: 84 }, evt: { L: 1, A: 1, G: 0.7 },
+    evenement: "Une grande entreprise annule son séminaire annuel : la demande des groupes baisse de 30 %.", conc: conc([76, 160, 88], [0.80, 0.55, 0.50]) },
+  { id: "m2h", manche: 2, compte: true, nom: "Année 2 – hiver", court: "Hiver 2",
+    base: { L: 520, A: 800, G: 220 }, ref: { L: 92, A: 120, G: 79 }, evt: { L: 0.85, A: 1, G: 1 },
+    evenement: "Des travaux sur le quai réduisent la fréquentation touristique de 15 %.", conc: conc([74, 155, 84], [0.70, 0.42, 0.38]) },
+  { id: "m2p", manche: 2, compte: true, nom: "Année 2 – printemps", court: "Printemps 2",
+    base: { L: 1500, A: 1050, G: 480 }, ref: { L: 107, A: 124, G: 83 }, evt: { L: 1, A: 1, G: 1.35 },
+    evenement: "Un congrès médical réserve la ville : la demande des groupes augmente de 35 %.", conc: conc([82, 170, 98], [0.86, 0.64, 0.60]) },
+  { id: "m2e", manche: 2, compte: true, nom: "Année 2 – été", court: "Été 2",
+    base: { L: 2500, A: 480, G: 160 }, ref: { L: 130, A: 124, G: 92 }, evt: { L: 0.8, A: 1, G: 1 },
+    evenement: "Une canicule fait fuir une partie des touristes : la demande touristique baisse de 20 %.", conc: conc([90, 190, 118], [0.88, 0.80, 0.85]) }
+];
+
+/* Événement imprévu du dernier trimestre (tiré au sort par la classe) et niveaux de difficulté */
+var NIVEAUX = { D: { nom: "Découverte", k: 0.7, coach: 3, assistantM1: true, assistantM2: true },
+                S: { nom: "Standard", k: 1, coach: 3, assistantM1: false, assistantM2: true },
+                E: { nom: "Expert", k: 1.3, coach: 1, assistantM1: false, assistantM2: false } };
+var CRISES = [
+  { id: "reputation", nom: "Crise de réputation",
+    texte: "Une série d'avis négatifs fait chuter votre note sur les plateformes de réservation. Votre visibilité en ligne s'effondre et les touristes hésitent à réserver.",
+    effet: "Visibilité des plateformes en forte baisse, demande touristique en recul.", evt: { L: 0.9, A: 1, G: 1 }, ref: { L: 1, A: 1, G: 1 }, visMul: 0.35 },
+  { id: "salon", nom: "Salon professionnel imprévu",
+    texte: "Un salon professionnel s'ajoute au calendrier de la ville : voyageurs d'affaires et groupes réservent en masse. L'hôtel risque la saturation, et il faudra choisir qui accueillir.",
+    effet: "Demande des voyageurs d'affaires et des groupes en forte hausse.", evt: { L: 1, A: 1.5, G: 1.35 }, ref: { L: 1, A: 1, G: 1 }, visMul: 1 },
+  { id: "prix", nom: "Guerre des prix",
+    texte: "Un concurrent annonce des tarifs en baisse de 25 % sur tout le trimestre. Les touristes comparent et une partie des groupes négocie.",
+    effet: "Les touristes et les groupes trouvent moins cher ailleurs.", evt: { L: 1, A: 1, G: 1 }, ref: { L: 0.85, A: 1, G: 0.92 }, visMul: 1 }
+];
+/* tirage : un code de quatre caractères donne toujours le même événement */
+var ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function codeValide(c) { return /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/.test(String(c).trim().toUpperCase()); }
+function evenementDuCode(c) { c = String(c).trim().toUpperCase(); var n = 7; for (var i = 0; i < c.length; i++) n = (n * 37 + c.charCodeAt(i)) % 100003; return n % CRISES.length; }
+function tourEffectif(T, ev, niv) {
+  if (T.id !== "m2e" || ev === null || ev === undefined) return T;
+  var C = CRISES[ev], k = NIVEAUX[niv].k, g = function (m) { return Math.pow(m, k); };
+  var T2 = Object.assign({}, T);
+  T2.evt = { L: T.evt.L * g(C.evt.L), A: T.evt.A * g(C.evt.A), G: T.evt.G * g(C.evt.G) };
+  T2.ref = { L: T.ref.L * g(C.ref.L), A: T.ref.A * g(C.ref.A), G: T.ref.G * g(C.ref.G) };
+  T2.visMul = g(C.visMul); T2.crise = C;
+  return T2;
+}
+
+var DEPART = { pub: 89, ent: 110, remise: 20, plat: 60, sejour: 1, dm: 0 };
+
+function reponsePrix(q, e1, e2, seuil) {
+  if (q <= seuil) return Math.pow(q, -e1);
+  return Math.pow(seuil, -e1) * Math.pow(q / seuil, -e2);
+}
+
+function simuler(T, d, xPrec) {
+  var x = d.plat / 100, r = d.remise / 100, s = d.sejour || 1, dm = (d.dm || 0) / 100;
+  var pL = d.pub, pA = d.ent, pG = d.pub * (1 - r), pM = d.pub * (1 - dm);
+  var dep = 1 - 0.3 * Math.max(0, xPrec - 0.4);
+  var vis = 1 + 0.5 * Math.sqrt(x) * (T.visMul === undefined ? 1 : T.visMul);
+  var cann = 1 - 0.4 * dm, fL = 1 - 0.03 * (s - 1), fA = 1 - 0.08 * (s - 1);
+  var dem = {
+    L: T.base.L * T.evt.L * vis * dep * cann * fL * Math.pow(T.ref.L / pL, 1.7),
+    A: T.base.A * T.evt.A * (1 + 0.15 * Math.sqrt(x)) * fA * reponsePrix(pA / T.ref.A, 0.6, 2.5, 1.2),
+    G: T.base.G * T.evt.G * Math.pow(T.ref.G / pG, 2.2)
+  };
+  var prix = { L: pL, A: pA, G: pG, M: pM };
+  var cap = Math.floor(DISPO * (0.84 + 0.065 * (s - 1))), reste = cap;
+  var ordre = ["L", "A", "G"].sort(function (a, b) { return prix[b] - prix[a]; });
+  var vend = { L: 0, A: 0, G: 0, M: 0 }, refus = 0;
+  ordre.forEach(function (k) {
+    var dd = Math.round(dem[k]), v = Math.min(dd, reste);
+    vend[k] = v; reste -= v; refus += dd - v;
+  });
+  var avant = vend.L + vend.A + vend.G;
+  var restant = Math.max(0, reste);
+  var demM = T.base.L * T.evt.L * vis * dep * Math.pow(T.ref.L / pM, 1.7);
+  var poolM = Math.round(0.4 * demM * (1 - Math.exp(-dm * 100 / 15)));
+  vend.M = Math.min(restant, poolM);
+  var nuits = avant + vend.M;
+  var ca = vend.L * pL + vend.A * pA + vend.G * pG + vend.M * pM;
+  var comm = CFG.commission * x * (vend.L * pL + vend.A * pA);
+  var cv = CFG.coutVar * nuits;
+  var res = ca - comm - cv - CFG.fixes;
+  return {
+    demande: { L: Math.round(dem.L), A: Math.round(dem.A), G: Math.round(dem.G), M: poolM },
+    vendu: vend, prix: prix, refus: refus, nuits: nuits, restant: restant,
+    occ: nuits / DISPO, prixMoyen: nuits ? ca / nuits : 0, revpar: ca / DISPO,
+    ca: ca, commission: comm, coutVar: cv, fixes: CFG.fixes, resultat: res, x: x
+  };
+}
+
+/* assistant de tarification : cherche le meilleur plan sur le marché habituel,
+   donc sans connaître l'événement du trimestre */
+function aveugle(T) { return Object.assign({}, T, { evt: { L: 1, A: 1, G: 1 } }); }
+function assistant(T, xPrec, voyant) {
+  var M = voyant ? T : aveugle(T), best = null, bd = null, pub, ent, rem, plt, sj, dmm;
+  var rems = [0, 10, 20, 30], plts = [0, 20, 40, 60], dms = [0, 10, 20, 30];
+  for (pub = 70; pub <= 200; pub += 5) for (ent = 90; ent <= 180; ent += 10) for (rem = 0; rem < 4; rem++) for (plt = 0; plt < 4; plt++) for (sj = 1; sj <= 3; sj++) for (dmm = 0; dmm < 4; dmm++) {
+    var d = { pub: pub, ent: ent, remise: rems[rem], plat: plts[plt], sejour: sj, dm: dms[dmm] };
+    var r = simuler(M, d, xPrec);
+    if (!best || r.resultat > best.resultat) { best = r; bd = d; }
+  }
+  return { dec: bd, prevu: best };
+}
+
+var REF1 = { resultat: 370000, revpar: 102 }, CACHE_REF = {};
+/* référence de la manche 2 : meilleur plan possible, événement imprévu connu, calculé une fois */
+function refManche2(ev, niv) {
+  var k = ev + "|" + niv; if (CACHE_REF[k]) return CACHE_REF[k];
+  var x = XDEP, cum = 0, rev = 0, n = 0;
+  TOURS.forEach(function (T0) {
+    if (T0.manche === 1) { var a = assistant(T0, x, true); x = a.prevu.x; }
+  });
+  TOURS.forEach(function (T0) {
+    if (T0.manche !== 2) return;
+    var T = tourEffectif(T0, ev, niv), a = assistant(T, x, true);
+    cum += a.prevu.resultat; rev += a.prevu.revpar; n++; x = a.prevu.x;
+  });
+  return (CACHE_REF[k] = { resultat: cum, revpar: rev / n });
+}
+function refDe(manche, ev, niv) { return manche === 1 ? REF1 : refManche2(ev, niv); }
+function justesse(res, prev) {
+  var eo = Math.abs(prev.occ - res.occ * 100) / 20;
+  var er = Math.abs(prev.res * 1000 - res.resultat) / 80000;
+  return Math.max(0, 1 - (eo + er) / 2);
+}
+function bornes(v) { return Math.max(0, Math.min(1, v)); }
+function scoreManche(hist, manche, ev, niv) {
+  var h = hist.filter(function (t) { return t.compte && t.manche === manche; });
+  if (!h.length) return null;
+  var R = refDe(manche, ev, niv || "S");
+  var cum = h.reduce(function (s, t) { return s + t.res.resultat; }, 0);
+  var rev = h.reduce(function (s, t) { return s + t.res.revpar; }, 0) / h.length;
+  var jus = h.reduce(function (s, t) { return s + justesse(t.res, t.prev); }, 0) / h.length;
+  var dir = 1 - h.reduce(function (s, t) { return s + t.res.x; }, 0) / h.length;
+  var s1 = 45 * bornes(cum / R.resultat), s2 = 25 * bornes((rev - 55) / (R.revpar - 55)), s3 = 15 * jus, s4 = 15 * bornes(dir / 0.6);
+  return { cumul: cum, revpar: rev, justesse: jus, direct: dir, pts: { resultat: s1, revpar: s2, prevision: s3, direct: s4 }, total: Math.round(s1 + s2 + s3 + s4) };
+}
+function scoreFinal(hist, ev, niv) {
+  var a = scoreManche(hist, 1, ev, niv), b = scoreManche(hist, 2, ev, niv);
+  if (!b) return Object.assign({ m1: a, m2: null }, a);
+  return { m1: a, m2: b, cumul: a.cumul + b.cumul, revpar: (a.revpar + b.revpar) / 2, justesse: (a.justesse + b.justesse) / 2, direct: (a.direct + b.direct) / 2,
+    pts: { resultat: (a.pts.resultat + b.pts.resultat) / 2, revpar: (a.pts.revpar + b.pts.revpar) / 2, prevision: (a.pts.prevision + b.pts.prevision) / 2, direct: (a.pts.direct + b.pts.direct) / 2 },
+    total: Math.round((a.total + b.total) / 2) };
+}
+
+function controle(chaine) { var n = 0; for (var i = 0; i < chaine.length; i++) n = (n * 31 + chaine.charCodeAt(i)) % 9973; return ("0000" + n).slice(-4).slice(0, 2); }
+function fabriquerCode(classe, binome, sc, niv) {
+  var k = Math.round(sc.cumul / 1000) + 1000;
+  var corps = classe + ("0" + binome).slice(-2) + (niv || "S") + "-" + ("00" + sc.total).slice(-3) + "-" + ("0000" + k).slice(-4) + "-" + ("000" + Math.round(sc.revpar)).slice(-3);
+  return corps + "-" + controle(corps);
+}
+function lireCode(txt) {
+  var m = /^([AB])(\d{2})([DSE])-(\d{3})-(\d{4})-(\d{3})-(\d{2})$/.exec(String(txt).trim().toUpperCase());
+  if (!m) return null;
+  var corps = txt.trim().toUpperCase().slice(0, -3);
+  if (controle(corps) !== m[7]) return null;
+  return { classe: m[1], binome: +m[2], niveau: m[3], score: +m[4], cumulK: +m[5] - 1000, revpar: +m[6] };
+}
+
+var TIR = "vatel-tirage-v1", T = {};
+var NBSP = "\u00A0", FINE = "\u202F", CLE = "vatel-animateur-v1", L = [];
+function typo(s) { return String(s).replace(/ ([:;!?»%€])/g, NBSP + "$1"); }
+function nb(n) { var r = Math.round(n), a = String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g, FINE); return (r < 0 ? "−" : "") + a; }
+function $(i) { return document.getElementById(i); }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(L)); } catch (e) {} }
+function charger() { try { var j = localStorage.getItem(CLE); return j ? JSON.parse(j) : []; } catch (e) { return []; } }
+function dire(t, err) { $("msg").className = err ? "erreur" : "petit"; $("msg").textContent = typo(t); }
+function ajouter() {
+  var v = $("code").value, c = lireCode(v);
+  if (!c) { dire("Code illisible ou erroné : vérifiez chaque caractère.", true); return; }
+  L = L.filter(function (x) { return !(x.classe === c.classe && x.binome === c.binome); }); L.push(c);
+  sauver(); $("code").value = ""; $("code").focus(); dire("Ajouté : classe " + c.classe + ", binôme n° " + c.binome + " (" + c.score + " points)."); tableau();
+}
+function tableau() {
+  var f = $("filtre").value, html = "";
+  ["D", "S", "E"].forEach(function (nv) {
+    var lst = L.filter(function (x) { return x.niveau === nv && (!f || x.classe === f); }).sort(function (a, b) { return b.score - a.score || b.cumulK - a.cumulK; });
+    if (!lst.length) return;
+    html += "<h3>Niveau " + NIVEAUX[nv].nom + "</h3><table><thead><tr><th class=\"n\">Rang</th><th>Binôme</th><th class=\"n\">Score</th><th class=\"n\">Résultat cumulé</th><th class=\"n\">RevPAR moyen</th></tr></thead><tbody>" +
+      lst.map(function (x, i) { return '<tr class="' + (i < 3 ? "podium" : "") + '"><td class="n">' + (i + 1) + "</td><td>Classe " + x.classe + ", n° " + x.binome + '</td><td class="n">' + x.score + '</td><td class="n">' + nb(x.cumulK) + " k€</td><td class=\"n\">" + x.revpar + " €</td></tr>"; }).join("") + "</tbody></table>";
+  });
+  $("tableau").innerHTML = typo(html || '<p class="petit">Aucun code saisi pour le moment.</p>');
+}
+function chargerTirage() { try { T = JSON.parse(localStorage.getItem(TIR) || "{}"); } catch (e) { T = {}; } }
+function afficherTirage(voir) {
+  var c = T[$("tclasse").value]; $("tirage").textContent = c || "";
+  $("evt").textContent = typo(c && voir ? "Événement tiré : " + CRISES[evenementDuCode(c)].nom + ". " + CRISES[evenementDuCode(c)].effet : (c ? "Événement tiré, contenu caché. Annoncez le code à la classe." : "Aucun tirage pour cette classe."));
+}
+$("tirer").onclick = function () {
+  var c = "", a = new Uint32Array(4); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.random() * 4294967295; });
+  for (var i = 0; i < 4; i++) c += ALPHA[a[i] % ALPHA.length];
+  T[$("tclasse").value] = c; try { localStorage.setItem(TIR, JSON.stringify(T)); } catch (e) {}
+  afficherTirage(false);
+};
+$("voir").onclick = function () { afficherTirage(true); };
+$("tclasse").onchange = function () { afficherTirage(false); };
+$("ajouter").onclick = ajouter;
+$("code").onkeydown = function (e) { if (e.key === "Enter") ajouter(); };
+$("filtre").onchange = tableau;
+var armé = false;
+$("vider").onclick = function () { var b = $("vider"); if (!armé) { armé = true; b.textContent = "Confirmer : vider"; return; } L = []; sauver(); tableau(); b.textContent = "Vider la liste"; armé = false; dire("Liste vidée."); };
+(function () { var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) { if (n.parentNode.tagName !== "SCRIPT") n.nodeValue = typo(n.nodeValue); } })();
+L = charger(); chargerTirage(); afficherTirage(false); tableau();
+</script>
+</body>
+</html>
