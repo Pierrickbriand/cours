@@ -5121,7 +5121,11 @@ function rangeHtml(f, v) {
   const x = v === undefined || v === '' ? (f.def ?? f.min ?? 0) : v;
   return `<div class="rangew"><input id="f-${f.k}" type="range" data-k="${f.k}" min="${f.min ?? 0}" max="${f.max ?? 100}" step="${f.step ?? 1}" value="${esc(x)}" aria-valuetext="${esc(fmtN(numOf(x), f.dec || 0, f.unit || ''))}"><output data-rv="${f.k}" for="f-${f.k}">${esc(fmtN(numOf(x), f.dec || 0, f.unit || ''))}</output></div>${f.bornes ? `<div class="rangeb"><span>${esc(f.bornes[0])}</span><span>${esc(f.bornes[1])}</span></div>` : ''}`;
 }
-function cellCalc(f, data, i, col) { const v = tget(f, data, i, col.k); return fmtN(typeof v === 'string' ? v : numOf(v), col.dec || 0, col.unit || ''); }
+/* Texte d'une cellule, pour l'écran, le dossier et les PDF. Une liste déroulante rend le libellé choisi ; son rang (tget) ne sert qu'aux formules. */
+function cellCalc(f, data, i, col) {
+  if (col.t === 'select' && !col.ro) return (data[i] || [])[tin(f).indexOf(col)] || '';
+  const v = tget(f, data, i, col.k); return fmtN(typeof v === 'string' ? v : numOf(v), col.dec || 0, col.unit || '');
+}
 function totHtml(f, data) {
   if (!f.tot) return '';
   return `<tr class="ttot"><th scope="row">${esc(f.totl || 'Total')}</th>${vcols(f).map(col => { const fx = f.tot[col.k]; if (!fx) return '<td></td>'; const v = fx === 'sum' ? FN.sum([f.k, col.k]) : fx === 'avg' ? FN.avg([f.k, col.k]) : CALC.run(fx, baseEnv); return `<td data-l="${esc(col.l)}" data-tot="${esc(col.k)}"><b>${esc(fmtN(v, col.dec || 0, col.unit || ''))}</b></td>`; }).join('')}</tr>`;
