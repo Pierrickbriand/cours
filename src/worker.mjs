@@ -25,6 +25,8 @@ const PUBLIC_PATHS = new Set([
 const PUBLIC_PREFIXES = ["/assets/", "/formations/", "/decouvrir-un-cours-interactif/", "/methode/", "/hyperform/", "/total-ment-forme/", "/hotel-estuaire/"];
 const ESTUAIRE = "/hotel-estuaire";
 const DEMO = "/decouvrir-un-cours-interactif";
+// Présentation à télécharger : un PDF ne peut pas porter de balise canonique, l'adresse de référence passe donc par un en-tête.
+const PRESENTATION = "/presentation-pierrick-briand.pdf";
 const isPublic = (path) => PUBLIC_PATHS.has(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 // Page de signature des devis (/signer/) : publique, sans jeton de cours. Liste fermée de fichiers,
 // jamais un préfixe : tout autre fichier du dossier reste refusé. Le jeton de signature (?s=) est contrôlé
@@ -193,6 +195,11 @@ export default {
       if (path === ESTUAIRE || path.startsWith(ESTUAIRE + "/")) {
         const headers = new Headers(res.headers);
         headers.set("X-Robots-Tag", "noindex, nofollow");
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+      }
+      if (path === PRESENTATION) {
+        const headers = new Headers(res.headers);
+        headers.set("Link", `<https://pierrickbriand.fr${PRESENTATION}>; rel="canonical"`);
         return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
       }
       return res;

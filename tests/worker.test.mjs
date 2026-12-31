@@ -332,6 +332,14 @@ test("référencement : le cours de démonstration reste ouvert mais hors des mo
   }
 });
 
+test("référencement : la présentation PDF déclare son adresse de référence, sans www", async () => {
+  const res = await get("/presentation-pierrick-briand.pdf");
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Link"), '<https://pierrickbriand.fr/presentation-pierrick-briand.pdf>; rel="canonical"');
+  assert.equal(res.headers.get("X-Robots-Tag"), null);
+  assert.equal((await get("/")).headers.get("Link"), null);
+});
+
 test("Hôtel de l'Estuaire : trois fichiers ouverts sans jeton, hors des moteurs, sans ouvrir les cours", async () => {
   for (const p of ["/hotel-estuaire/tarification.html", "/hotel-estuaire/animateur.html", "/hotel-estuaire/Hotel-Estuaire-guide-utilisation-v6.pdf"]) {
     const res = await get(p);
